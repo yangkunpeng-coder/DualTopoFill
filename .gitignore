@@ -22,6 +22,8 @@
 /tools/pack_research.ps1
 /tools/run_git_workflow.bat
 /tools/run_git_workflow.ps1
+/tools/install_synthetic_benchmark.py
+/tools/sample_tiger_topology.py
 /real_data/reports/
 
 # Local environment and editor files
