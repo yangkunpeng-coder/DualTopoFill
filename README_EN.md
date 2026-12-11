@@ -92,6 +92,11 @@ The paper compares DualTopoFill (DTF) with the current sequential-overwrite base
 
 ### Overall Performance by Dataset
 
+<p align="center"><img src="./assets/tables/performance-en.svg" width="760" alt="Overall Performance by Dataset"></p>
+
+<details>
+<summary>Expand text table (copyable data)</summary>
+
 <table align="center" width="92%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">Dataset (timed cases)</th><th scope="col" align="right">SPF median<br>(ms)</th><th scope="col" align="right">DTF median<br>(ms)</th><th scope="col" align="right">Geometric-mean speedup</th></tr></thead>
 <tbody>
@@ -101,9 +106,16 @@ The paper compares DualTopoFill (DTF) with the current sequential-overwrite base
 </tbody>
 </table>
 
+</details>
+
 <p align="center"><sub>Time values are the cross-case medians of per-case 30-run medians. Speedups are computed per case and then summarized by geometric mean; these are different aggregation procedures. Values above 1 favor DTF.</sub></p>
 
 ### Case-Level Wins and Ties
+
+<p align="center"><img src="./assets/tables/wins-en.svg" width="760" alt="Case-Level Wins and Ties"></p>
+
+<details>
+<summary>Expand text table (copyable data)</summary>
 
 <table align="center" width="78%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">Dataset</th><th scope="col" align="right">SPF wins</th><th scope="col" align="right">Ties</th><th scope="col" align="right">DTF wins</th></tr></thead>
@@ -114,9 +126,16 @@ The paper compares DualTopoFill (DTF) with the current sequential-overwrite base
 </tbody>
 </table>
 
+</details>
+
 ### Subgroup Speedup Breakdown
 
 **PolyTopoBench subgroups**
+
+<p align="center"><img src="./assets/tables/poly-subgroups-en.svg" width="760" alt="PolyTopoBench Subgroups"></p>
+
+<details>
+<summary>Expand text table (copyable data)</summary>
 
 <table align="center" width="76%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">PolyTopoBench subgroup</th><th scope="col" align="right">Geometric-mean speedup</th></tr></thead>
@@ -130,7 +149,14 @@ The paper compares DualTopoFill (DTF) with the current sequential-overwrite base
 </tbody>
 </table>
 
+</details>
+
 **Synthetic TRSB subgroups**
+
+<p align="center"><img src="./assets/tables/synthetic-subgroups-en.svg" width="760" alt="Synthetic TRSB Subgroups"></p>
+
+<details>
+<summary>Expand text table (copyable data)</summary>
 
 <table align="center" width="78%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">Synthetic subgroup</th><th scope="col" align="right">Cases</th><th scope="col" align="right">Geometric-mean speedup</th></tr></thead>
@@ -143,7 +169,14 @@ The paper compares DualTopoFill (DTF) with the current sequential-overwrite base
 </tbody>
 </table>
 
+</details>
+
 **TIGER layers and raster resolutions**
+
+<p align="center"><img src="./assets/tables/tiger-resolution-en.svg" width="760" alt="TIGER Layers and Raster Resolutions"></p>
+
+<details>
+<summary>Expand text table (copyable data)</summary>
 
 <table align="center" width="90%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">TIGER layer</th><th scope="col" align="right">512</th><th scope="col" align="right">1,024</th><th scope="col" align="right">2,048</th><th scope="col" align="right">4,096</th></tr></thead>
@@ -155,11 +188,18 @@ The paper compares DualTopoFill (DTF) with the current sequential-overwrite base
 </tbody>
 </table>
 
+</details>
+
 <p align="center"><sub>Each TIGER cell contains 58 county-level cases; values are case-level geometric-mean scan speedups. PolyTopoBench task groups and empty/non-empty strata are overlapping views, not mutually exclusive partitions.</sub></p>
 
 ### Case-Bootstrap Intervals
 
 Cases are resampled with replacement 10,000 times per group, and the geometric mean of case-level speedups is recomputed:
+
+<p align="center"><img src="./assets/tables/bootstrap-en.svg" width="760" alt="Case-Bootstrap Intervals"></p>
+
+<details>
+<summary>Expand text table (copyable data)</summary>
 
 <table align="center" width="84%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">Dataset group</th><th scope="col" align="right">Cases</th><th scope="col" align="right">95% percentile interval</th></tr></thead>
@@ -172,9 +212,16 @@ Cases are resampled with replacement 10,000 times per group, and the geometric m
 </tbody>
 </table>
 
+</details>
+
 **Performance depends on input composition.** DTF is slower on the 657-case PolyTopoBench empty stratum (0.640×), but faster on the 3,959 non-empty cases (1.874×). The overall 1.609× result does not imply a uniform advantage across all inputs.
 
 ### Logical Pixel Writes
+
+<p align="center"><img src="./assets/tables/logical-writes-en.svg" width="760" alt="Logical Pixel Writes"></p>
+
+<details>
+<summary>Expand text table (copyable data)</summary>
 
 <table align="center" width="92%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">Dataset</th><th scope="col" align="right">SPF writes</th><th scope="col" align="right">DTF writes</th><th scope="col" align="right">Reduction</th></tr></thead>
@@ -185,11 +232,18 @@ Cases are resampled with replacement 10,000 times per group, and the geometric m
 </tbody>
 </table>
 
+</details>
+
 <p align="center"><sub>“Writes” refers to logical pixel-write counts, not CPU store instructions, cache traffic, memory-bus transactions, or measured memory-bandwidth reductions. Counts come from an independent counter build, not hardware counters collected during the 30-run timing measurements.</sub></p>
 
 ### Scan Workspace
 
 **Median workspace**
+
+<p align="center"><img src="./assets/tables/workspace-median-en.svg" width="760" alt="Median Scan Workspace"></p>
+
+<details>
+<summary>Expand text table (copyable data)</summary>
 
 <table align="center" width="82%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">Dataset</th><th scope="col" align="right">SPF median workspace (B)</th><th scope="col" align="right">DTF median workspace (B)</th></tr></thead>
@@ -200,7 +254,14 @@ Cases are resampled with replacement 10,000 times per group, and the geometric m
 </tbody>
 </table>
 
+</details>
+
 **Maximum workspace**
+
+<p align="center"><img src="./assets/tables/workspace-maximum-en.svg" width="760" alt="Maximum Scan Workspace"></p>
+
+<details>
+<summary>Expand text table (copyable data)</summary>
 
 <table align="center" width="82%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">Dataset</th><th scope="col" align="right">SPF maximum workspace (B)</th><th scope="col" align="right">DTF maximum workspace (B)</th></tr></thead>
@@ -210,6 +271,8 @@ Cases are resampled with replacement 10,000 times per group, and the geometric m
 <tr><td align="left">TIGER</td><td align="right">294,670,072</td><td align="right">384,135,824</td></tr>
 </tbody>
 </table>
+
+</details>
 
 <p align="center"><sub>Workspace excludes input geometry and output rasters; it is not process RSS. DTF's maximum workspace is larger in all three dataset groups, and its median workspace is also larger on Synthetic and TIGER.</sub></p>
 

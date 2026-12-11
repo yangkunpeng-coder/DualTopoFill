@@ -106,6 +106,11 @@ $$
 
 ### 各数据集总体性能
 
+<p align="center"><img src="./assets/tables/performance-zh.svg" width="760" alt="各数据集总体性能"></p>
+
+<details>
+<summary>展开文本表格（可复制数据）</summary>
+
 <table align="center" width="92%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">数据集（计时案例数）</th><th scope="col" align="right">SPF 中位时间<br>（ms）</th><th scope="col" align="right">DTF 中位时间<br>（ms）</th><th scope="col" align="right">几何平均加速比</th></tr></thead>
 <tbody>
@@ -115,9 +120,16 @@ $$
 </tbody>
 </table>
 
+</details>
+
 <p align="center"><sub>扫描时间为各案例 30 次测量中位数的跨案例中位数；加速比为逐案例计算后再取几何平均。两者统计口径不同。加速比大于 1 表示 DTF 更快。</sub></p>
 
 ### 案例胜负统计
+
+<p align="center"><img src="./assets/tables/wins-zh.svg" width="760" alt="案例胜负统计"></p>
+
+<details>
+<summary>展开文本表格（可复制数据）</summary>
 
 <table align="center" width="78%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">数据集</th><th scope="col" align="right">SPF 胜出</th><th scope="col" align="right">平局</th><th scope="col" align="right">DTF 胜出</th></tr></thead>
@@ -128,9 +140,16 @@ $$
 </tbody>
 </table>
 
+</details>
+
 ### 分组加速比
 
 **PolyTopoBench 子组**
+
+<p align="center"><img src="./assets/tables/poly-subgroups-zh.svg" width="760" alt="PolyTopoBench 子组"></p>
+
+<details>
+<summary>展开文本表格（可复制数据）</summary>
 
 <table align="center" width="76%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">PolyTopoBench 子组</th><th scope="col" align="right">几何平均加速比</th></tr></thead>
@@ -144,7 +163,14 @@ $$
 </tbody>
 </table>
 
+</details>
+
 **Synthetic TRSB 子组**
+
+<p align="center"><img src="./assets/tables/synthetic-subgroups-zh.svg" width="760" alt="Synthetic TRSB 子组"></p>
+
+<details>
+<summary>展开文本表格（可复制数据）</summary>
 
 <table align="center" width="78%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">Synthetic 子组</th><th scope="col" align="right">案例数</th><th scope="col" align="right">几何平均加速比</th></tr></thead>
@@ -157,7 +183,14 @@ $$
 </tbody>
 </table>
 
+</details>
+
 **TIGER 图层与栅格分辨率**
+
+<p align="center"><img src="./assets/tables/tiger-resolution-zh.svg" width="760" alt="TIGER 图层与栅格分辨率"></p>
+
+<details>
+<summary>展开文本表格（可复制数据）</summary>
 
 <table align="center" width="90%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">TIGER 图层</th><th scope="col" align="right">512</th><th scope="col" align="right">1,024</th><th scope="col" align="right">2,048</th><th scope="col" align="right">4,096</th></tr></thead>
@@ -169,11 +202,18 @@ $$
 </tbody>
 </table>
 
+</details>
+
 <p align="center"><sub>每个 TIGER 单元格包含 58 个县级案例；数值为案例级几何平均扫描加速比。PolyTopoBench 任务组与空/非空案例分层是交叉视图，不应视为互斥分区。</sub></p>
 
 ### 案例 Bootstrap 区间
 
 每组案例进行 10,000 次有放回重采样，重新计算案例级加速比的几何平均数：
+
+<p align="center"><img src="./assets/tables/bootstrap-zh.svg" width="760" alt="案例 Bootstrap 区间"></p>
+
+<details>
+<summary>展开文本表格（可复制数据）</summary>
 
 <table align="center" width="84%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">数据范围</th><th scope="col" align="right">案例数</th><th scope="col" align="right">95% 百分位区间</th></tr></thead>
@@ -186,9 +226,16 @@ $$
 </tbody>
 </table>
 
+</details>
+
 **输入分布会影响性能。** PolyTopoBench 的空案例子集加速比为 0.640×，DTF 在该子集上慢于 SPF；非空案例子集为 1.874×。因此，整体 1.609× 不代表 DTF 对所有输入都更快。
 
 ### 逻辑像素写入量
+
+<p align="center"><img src="./assets/tables/logical-writes-zh.svg" width="760" alt="逻辑像素写入量"></p>
+
+<details>
+<summary>展开文本表格（可复制数据）</summary>
 
 <table align="center" width="92%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">数据集</th><th scope="col" align="right">SPF 写入次数</th><th scope="col" align="right">DTF 写入次数</th><th scope="col" align="right">减少比例</th></tr></thead>
@@ -199,11 +246,18 @@ $$
 </tbody>
 </table>
 
+</details>
+
 <p align="center"><sub>“写入量”指逻辑像素写入次数，不代表 CPU store 指令数、缓存流量、内存总线事务或实测内存带宽下降。计数来自独立计数构建，并非 30 次计时运行中的硬件计数器。</sub></p>
 
 ### 扫描工作区
 
 **中位工作区**
+
+<p align="center"><img src="./assets/tables/workspace-median-zh.svg" width="760" alt="扫描工作区中位数"></p>
+
+<details>
+<summary>展开文本表格（可复制数据）</summary>
 
 <table align="center" width="82%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">数据集</th><th scope="col" align="right">SPF 中位工作区（B）</th><th scope="col" align="right">DTF 中位工作区（B）</th></tr></thead>
@@ -214,7 +268,14 @@ $$
 </tbody>
 </table>
 
+</details>
+
 **最大工作区**
+
+<p align="center"><img src="./assets/tables/workspace-maximum-zh.svg" width="760" alt="扫描工作区最大值"></p>
+
+<details>
+<summary>展开文本表格（可复制数据）</summary>
 
 <table align="center" width="82%" border="1" frame="hsides" rules="rows">
 <thead><tr><th scope="col" align="left">数据集</th><th scope="col" align="right">SPF 最大工作区（B）</th><th scope="col" align="right">DTF 最大工作区（B）</th></tr></thead>
@@ -224,6 +285,8 @@ $$
 <tr><td align="left">TIGER</td><td align="right">294,670,072</td><td align="right">384,135,824</td></tr>
 </tbody>
 </table>
+
+</details>
 
 <p align="center"><sub>工作区不包含输入几何和输出栅格，也不等同于进程 RSS。DTF 的最大工作区在三个数据集上均高于 SPF；中位工作区在 Synthetic 和 TIGER 上也更高。</sub></p>
 
