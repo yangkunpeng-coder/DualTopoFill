@@ -1,3 +1,10 @@
+/*
+ * benchmark_adapter.h — 评测宿主的名字适配层
+ *
+ * compare/ 下的宿主源码要能同时编译进两种算法，因此这里用宏把这些
+ * benchmark_* 入口统一映射到 DualTopoFill 的实现。宿主代码只认
+ * benchmark_* 这一套名字，看不到具体算法。
+ */
 #ifndef DTF_BENCHMARK_ADAPTER_H
 #define DTF_BENCHMARK_ADAPTER_H
 #include "workspace_internal.h"

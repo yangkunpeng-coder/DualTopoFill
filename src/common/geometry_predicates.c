@@ -25,12 +25,14 @@ typedef struct exact_integer
     int sign;
 } exact_integer;
 
+/* 零值：limb_count 为 0 即表示 0，符号位另由 sign 表示。 */
 static exact_integer exact_zero(void)
 {
     const exact_integer zero = {{0}, 0, 0};
     return zero;
 }
 
+/* 去掉高位零字；数值归零时把符号一并归零，保持"零无符号"的不变式。 */
 static void trim(exact_integer *value)
 {
     while (value->limb_count != 0 && value->limbs[value->limb_count - 1] == 0)
@@ -43,6 +45,12 @@ static void trim(exact_integer *value)
     }
 }
 
+/*
+ * 把 binary64 无损转换成以 2^-1074 为单位的定长整数。
+ *
+ * 尾数按位展开到 32 位字数组，非正规数先右移尾数再落位；整个过程不依赖
+ * FPU 舍入模式，因此与 /fp:strict 之外的编译选项也保持一致。
+ */
 static exact_integer exact_from_double(double value)
 {
     exact_integer result = exact_zero();
@@ -77,6 +85,7 @@ static exact_integer exact_from_double(double value)
     return result;
 }
 
+/* 只比较绝对值大小，符号由调用者决定。 */
 static int compare_magnitude(const exact_integer *left, const exact_integer *right)
 {
     if (left->limb_count != right->limb_count)
@@ -94,6 +103,7 @@ static int compare_magnitude(const exact_integer *left, const exact_integer *rig
     return 0;
 }
 
+/* 同号相加、异号相减；结果容量由 72 个字保证不会溢出。 */
 static exact_integer exact_add(exact_integer left, exact_integer right)
 {
     exact_integer result = exact_zero();
@@ -148,12 +158,14 @@ static exact_integer exact_add(exact_integer left, exact_integer right)
     return result;
 }
 
+/* 精确减法：把右操作数取反后复用加法。 */
 static exact_integer exact_subtract(exact_integer left, exact_integer right)
 {
     right.sign = -right.sign;
     return exact_add(left, right);
 }
 
+/* 32 位字长乘法；被乘数与乘数的位数之和仍落在 72 字容量内。 */
 static exact_integer exact_multiply(exact_integer left, exact_integer right)
 {
     exact_integer result = exact_zero();
@@ -223,6 +235,15 @@ static bool normal_product(double left, double right, double product)
     return fabs(product) >= DBL_MIN || left == 0.0 || right == 0.0;
 }
 
+/*
+ * 方向判定（含精确中点版本）。
+ *
+ * 判定顺序：水平/垂直退化用一次坐标比较直接给出结果；正常情况先尝试
+ * 精确可表示的中点，再用绝对误差界筛选；落在界内或乘积非正规时回退到
+ * 精确整数行列式，保证结论与数学定义一致。
+ *
+ * @return 正数表示采样点在边的左侧，负数表示右侧，0 表示共线。
+ */
 int pf_orientation_midpoint(pf_point start_point, pf_point end_point,
                                 pf_point first_sample, pf_point second_sample, pf_cost_stats *stats)
 {
@@ -278,12 +299,14 @@ int pf_orientation_midpoint(pf_point start_point, pf_point end_point,
     return exact_subtract(exact_multiply(edge_x, sample_y), exact_multiply(edge_y, sample_x)).sign;
 }
 
+/* 单点方向判定：两个采样点相同，直接复用中点版本。 */
 int pf_orientation(pf_point start_point, pf_point end_point, pf_point sample)
 {
     return pf_orientation_midpoint(start_point, end_point, sample, sample, NULL);
 }
 
 #if POLYGON_FILL_ENABLE_COST_STATS
+/* 带成本计数的方向判定，仅在 POLYGON_FILL_ENABLE_COST_STATS 构建中启用。 */
 int pf_orientation_counted(pf_point start_point, pf_point end_point, pf_point sample, pf_cost_stats *stats)
 {
     return pf_orientation_midpoint(start_point, end_point, sample, sample, stats);

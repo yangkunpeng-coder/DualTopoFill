@@ -1,3 +1,9 @@
+/*
+ * benchmark_adapter.h — 评测宿主的名字适配层
+ *
+ * 与 dualtopofill/benchmark_adapter.h 对称，把 benchmark_* 入口映射到
+ * SequentialPolygonFill 的实现，使同一份宿主源码可以作为基线对照编译。
+ */
 #ifndef SPF_BENCHMARK_ADAPTER_H
 #define SPF_BENCHMARK_ADAPTER_H
 #include "workspace_internal.h"
