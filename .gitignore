@@ -24,6 +24,10 @@
 /tools/run_git_workflow.ps1
 /tools/install_synthetic_benchmark.py
 /tools/sample_tiger_topology.py
+/tools/evaluation_smoke.py
+/tools/validation_regression.py
+/real_data/tests/
+/real_data/manifest/
 /real_data/reports/
 
 # Local environment and editor files
