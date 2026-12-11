@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="490" viewBox="0 0 1200 490" role="img" aria-labelledby="title desc">
+<title id="title">核心扫描性能</title><desc id="desc">已验证扫描接口 · 案例级加速比的几何平均数 · 每个案例 30 组配对测量</desc>
+<rect width="1200" height="490" rx="24" fill="#F5F7FB"/>
+<text x="32" y="48" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="25" font-weight="750" fill="#172033">核心扫描性能</text>
+<text x="32" y="73" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" fill="#64748B">已验证扫描接口 · 案例级加速比的几何平均数 · 每个案例 30 组配对测量</text>
+
+      <g>
+        <rect x="28" y="100" width="364" height="340" rx="20" fill="#FFFFFF" stroke="#E2E8F0"/>
+        <path d="M 48 100 H 372" stroke="#0F766E" stroke-width="6" stroke-linecap="round"/>
+        <text x="52" y="148" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="19" font-weight="700" fill="#1E293B">PolyTopoBench</text>
+        <text x="52" y="216" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="48" font-weight="750" fill="#0F766E">1.609×</text>
+        <text x="52" y="243" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#64748B">几何平均加速比</text>
+        <rect x="52" y="260" width="316" height="1" fill="#E8EDF4"/>
+        <text x="52" y="288" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">计时案例</text>
+        <text x="368" y="288" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="14" font-weight="700" fill="#334155">4,616 个案例</text>
+        <text x="52" y="322" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">SPF 扫描中位数</text>
+        <text x="368" y="322" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#475569">0.089875 ms</text>
+        <rect x="52" y="331" width="270" height="8" rx="4" fill="#CBD5E1"/>
+        <text x="52" y="367" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">DTF 扫描中位数</text>
+        <text x="368" y="367" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#0F766E">0.040775 ms</text>
+        <rect x="52" y="376" width="122.472" height="8" rx="4" fill="#0F766E"/>
+        <rect x="52" y="400" width="316" height="25" rx="8" fill="#F1F5F9"/>
+        <text x="210" y="417" text-anchor="middle" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="11" font-weight="600" fill="#475569">SPF 胜 / 平局 / DTF 胜: 926 / 2 / 3,688</text>
+      </g>
+      <g>
+        <rect x="416" y="100" width="364" height="340" rx="20" fill="#FFFFFF" stroke="#E2E8F0"/>
+        <path d="M 436 100 H 760" stroke="#2563EB" stroke-width="6" stroke-linecap="round"/>
+        <text x="440" y="148" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="19" font-weight="700" fill="#1E293B">Synthetic TRSB S01–S05</text>
+        <text x="440" y="216" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="48" font-weight="750" fill="#2563EB">7.203×</text>
+        <text x="440" y="243" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#64748B">几何平均加速比</text>
+        <rect x="440" y="260" width="316" height="1" fill="#E8EDF4"/>
+        <text x="440" y="288" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">计时案例</text>
+        <text x="756" y="288" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="14" font-weight="700" fill="#334155">516 个案例</text>
+        <text x="440" y="322" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">SPF 扫描中位数</text>
+        <text x="756" y="322" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#475569">0.125675 ms</text>
+        <rect x="440" y="331" width="270" height="8" rx="4" fill="#CBD5E1"/>
+        <text x="440" y="367" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">DTF 扫描中位数</text>
+        <text x="756" y="367" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#2563EB">0.017600 ms</text>
+        <rect x="440" y="376" width="37.827" height="8" rx="4" fill="#2563EB"/>
+        <rect x="440" y="400" width="316" height="25" rx="8" fill="#F1F5F9"/>
+        <text x="598" y="417" text-anchor="middle" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="11" font-weight="600" fill="#475569">SPF 胜 / 平局 / DTF 胜: 2 / 2 / 512</text>
+      </g>
+      <g>
+        <rect x="804" y="100" width="364" height="340" rx="20" fill="#FFFFFF" stroke="#E2E8F0"/>
+        <path d="M 824 100 H 1148" stroke="#7C3AED" stroke-width="6" stroke-linecap="round"/>
+        <text x="828" y="148" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="19" font-weight="700" fill="#1E293B">TIGER</text>
+        <text x="828" y="216" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="48" font-weight="750" fill="#7C3AED">1.391×</text>
+        <text x="828" y="243" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#64748B">几何平均加速比</text>
+        <rect x="828" y="260" width="316" height="1" fill="#E8EDF4"/>
+        <text x="828" y="288" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">计时案例</text>
+        <text x="1144" y="288" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="14" font-weight="700" fill="#334155">928 个案例</text>
+        <text x="828" y="322" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">SPF 扫描中位数</text>
+        <text x="1144" y="322" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#475569">2.093775 ms</text>
+        <rect x="828" y="331" width="270" height="8" rx="4" fill="#CBD5E1"/>
+        <text x="828" y="367" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">DTF 扫描中位数</text>
+        <text x="1144" y="367" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#7C3AED">1.602550 ms</text>
+        <rect x="828" y="376" width="206.631" height="8" rx="4" fill="#7C3AED"/>
+        <rect x="828" y="400" width="316" height="25" rx="8" fill="#F1F5F9"/>
+        <text x="986" y="417" text-anchor="middle" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="11" font-weight="600" fill="#475569">SPF 胜 / 平局 / DTF 胜: 4 / 0 / 924</text>
+      </g>
+<text x="32" y="474" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">条形长度在每个数据集内部归一化（SPF = 100%）。加速比大于 1 表示 DTF 更快。</text>
+</svg>

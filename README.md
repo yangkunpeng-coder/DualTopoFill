@@ -83,11 +83,9 @@ $$
 
 算法在一次全局扫描中维护两组 XOR 状态，以及独立的边界候选通道：
 
-| 事件 | 作用 |
-|:---:|---|
-| `PLUS` | 更新正扰动方向的 XOR 状态 |
-| `MINUS` | 更新负扰动方向的 XOR 状态 |
-| `POINT` | 收集非水平边命中和顶点命中的特殊候选 |
+- **`PLUS`**：更新正扰动方向的 XOR 状态。
+- **`MINUS`**：更新负扰动方向的 XOR 状态。
+- **`POINT`**：收集非水平边命中和顶点命中的特殊候选。
 
 同一列的全部事件先聚合，再解码 XOR 状态，最后与 `POINT` 候选一起按层级、操作和用户 ID 优先级确定像素标签。论文给出了闭区域候选分解、祖先链 XOR 抵消以及抽象扫描算法的正确性证明。
 
@@ -106,67 +104,9 @@ $$
 
 论文比较 DualTopoFill（DTF）与当前顺序覆盖基线 SequentialPolygonFill（SPF）的**已验证扫描接口**。每个案例进行 30 组配对测量，先计算每个案例的 30 次测量中位数，再计算案例级加速比 $s_i=T_{S,i}/T_{D,i}$，最后对案例级加速比取几何平均数。
 
-<div align="center">
-<table>
-<thead>
-<tr>
-<th align="center">PolyTopoBench</th>
-<th align="center">Synthetic TRSB S01–S05</th>
-<th align="center">TIGER</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td align="center"><h2>1.609×</h2><strong>4,616 个案例</strong></td>
-<td align="center"><h2>7.203×</h2><strong>516 个案例</strong></td>
-<td align="center"><h2>1.391×</h2><strong>928 个案例</strong></td>
-</tr>
-</tbody>
-</table>
-</div>
+![三个数据集的扫描性能卡片：加速比、案例数、扫描时间和胜出案例数](./assets/benchmark-performance-zh.svg)
 
-**各数据集总体结果**
-
-<table>
-<thead>
-<tr>
-<th>数据集</th>
-<th align="right">案例数</th>
-<th align="right">SPF 扫描时间中位数</th>
-<th align="right">DTF 扫描时间中位数</th>
-<th align="right">几何平均加速比</th>
-<th align="right">SPF 胜 / 平 / DTF 胜</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>PolyTopoBench</strong></td>
-<td align="right">4,616</td>
-<td align="right">0.089875 ms</td>
-<td align="right">0.040775 ms</td>
-<td align="right"><strong>1.609×</strong></td>
-<td align="right">926 / 2 / 3,688</td>
-</tr>
-<tr>
-<td><strong>Synthetic S01–S05</strong></td>
-<td align="right">516</td>
-<td align="right">0.125675 ms</td>
-<td align="right">0.017600 ms</td>
-<td align="right"><strong>7.203×</strong></td>
-<td align="right">2 / 2 / 512</td>
-</tr>
-<tr>
-<td><strong>TIGER</strong></td>
-<td align="right">928</td>
-<td align="right">2.093775 ms</td>
-<td align="right">1.602550 ms</td>
-<td align="right"><strong>1.391×</strong></td>
-<td align="right">4 / 0 / 924</td>
-</tr>
-</tbody>
-</table>
-
-<sub>扫描时间列是各案例 30 次测量中位数的跨案例中位数；加速比则先逐案例计算，再对案例取几何平均。两者统计口径不同。加速比大于 1 表示 DTF 更快。</sub>
+<sub>扫描时间为各案例 30 次测量中位数的跨案例中位数；加速比为逐案例计算后再取几何平均。两者统计口径不同。加速比大于 1 表示 DTF 更快。</sub>
 
 ### 分组加速比
 
@@ -176,49 +116,17 @@ $$
 
 对每组案例进行 10,000 次有放回重采样，重新计算案例级加速比的几何平均数：
 
-<table>
-<thead>
-<tr><th>数据范围</th><th align="right">案例数</th><th align="right">95% 百分位区间</th></tr>
-</thead>
-<tbody>
-<tr><td>PolyTopoBench（全部）</td><td align="right">4,616</td><td align="right">[1.584, 1.634]</td></tr>
-<tr><td>PolyTopoBench（空案例）</td><td align="right">657</td><td align="right">[0.635, 0.645]</td></tr>
-<tr><td>PolyTopoBench（非空案例）</td><td align="right">3,959</td><td align="right">[1.852, 1.898]</td></tr>
-<tr><td>Synthetic S01–S05</td><td align="right">516</td><td align="right">[6.612, 7.856]</td></tr>
-<tr><td>TIGER</td><td align="right">928</td><td align="right">[1.381, 1.401]</td></tr>
-</tbody>
-</table>
+![案例级加速比的 95% Bootstrap 百分位区间](./assets/benchmark-bootstrap-zh.svg)
 
 **输入分布会影响性能。** PolyTopoBench 的空案例子集加速比为 0.640×，DTF 在该子集上慢于 SPF；非空案例子集为 1.874×。因此，整体 1.609× 不代表 DTF 对所有输入都更快。
 
-### 逻辑像素写入量
+### 逻辑像素写入量与扫描工作区
 
-独立计数构建记录的逻辑像素写入量如下。该统计来自单独的计数构建，并非 30 次计时运行中的硬件计数器。
+![三个数据集的逻辑像素写入量减少比例，以及 SPF/DTF 扫描工作区中位数和最大值对比](./assets/benchmark-resources-zh.svg)
 
-<table>
-<thead>
-<tr><th>数据集</th><th align="right">SPF 写入量</th><th align="right">DTF 写入量</th><th align="right">减少比例</th></tr>
-</thead>
-<tbody>
-<tr><td>PolyTopoBench</td><td align="right">1,466,679,800</td><td align="right">1,210,056,704</td><td align="right"><strong>17.50%</strong></td></tr>
-<tr><td>Synthetic S01–S05</td><td align="right">2,276,889,248</td><td align="right">122,029,952</td><td align="right"><strong>94.64%</strong></td></tr>
-<tr><td>TIGER</td><td align="right">4,367,180,059</td><td align="right">3,288,156,160</td><td align="right"><strong>24.71%</strong></td></tr>
-</tbody>
-</table>
+这里的“写入量”指逻辑像素写入次数，不代表 CPU store 指令数、缓存流量、内存总线事务或实测内存带宽下降。写入量来自独立计数构建，并非 30 次计时运行中的硬件计数器。
 
-这里的“写入量”指逻辑像素写入次数，不代表 CPU store 指令数、缓存流量、内存总线事务或实测内存带宽下降。
-
-### 工作区开销
-
-扫描工作区不包含输入几何和输出栅格，也不等同于进程 RSS。
-
-| 数据集 | SPF 中位数 | DTF 中位数 | SPF 最大值 | DTF 最大值 |
-|---|---:|---:|---:|---:|
-| PolyTopoBench | 16,820 B | 16,428 B | 117,288 B | 149,560 B |
-| Synthetic S01–S05 | 70,752 B | 89,184 B | 2,261,000 B | 2,850,824 B |
-| TIGER | 6,070,428 B | 7,957,644 B | 294,670,072 B | 384,135,824 B |
-
-DTF 的工作区开销并非始终更低：最大工作区在三个数据集上均高于 SPF；中位工作区在 Synthetic 和 TIGER 上也更高。
+工作区不包含输入几何和输出栅格，也不等同于进程 RSS。DTF 的最大工作区在三个数据集上均高于 SPF；中位工作区在 Synthetic 和 TIGER 上也更高。
 
 ## 实验设置与结论边界
 

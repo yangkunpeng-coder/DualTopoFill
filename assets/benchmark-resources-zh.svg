@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="755" viewBox="0 0 1200 755" role="img" aria-labelledby="title desc">
+<title id="title">逻辑像素写入量与扫描工作区</title><desc id="desc">独立计数构建中的逻辑写入次数，以及扫描工作区需求</desc>
+<rect width="1200" height="755" rx="24" fill="#F5F7FB"/>
+<text x="32" y="48" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="25" font-weight="750" fill="#172033">逻辑像素写入量与扫描工作区</text>
+<text x="32" y="73" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" fill="#64748B">独立计数构建中的逻辑写入次数，以及扫描工作区需求</text>
+<text x="32" y="91" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="11" font-weight="700" letter-spacing="1" fill="#64748B">逻辑像素写入量减少</text>
+<g>
+      <rect x="28" y="105" width="364" height="260" rx="18" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <path d="M 46 105 H 374" stroke="#0F766E" stroke-width="6" stroke-linecap="round"/>
+      <text x="50" y="147" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="18" font-weight="700" fill="#263449">PolyTopoBench</text>
+      <text x="50" y="210" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="43" font-weight="750" fill="#0F766E">17.50%</text>
+      <text x="50" y="233" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#64748B">逻辑像素写入量减少</text>
+      <line x1="50" y1="250" x2="370" y2="250" stroke="#E8EDF4"/>
+      <text x="50" y="279" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">SPF 写入</text>
+      <text x="370" y="279" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#475569">1.467B</text>
+      <rect x="50" y="288" width="260" height="7" rx="3.5" fill="#CBD5E1"/>
+      <text x="50" y="319" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">DTF 写入</text>
+      <text x="370" y="319" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#0F766E">1.210B</text>
+      <rect x="50" y="328" width="214.50813124991564" height="7" rx="3.5" fill="#0F766E"/>
+    </g><g>
+      <rect x="416" y="105" width="364" height="260" rx="18" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <path d="M 434 105 H 762" stroke="#2563EB" stroke-width="6" stroke-linecap="round"/>
+      <text x="438" y="147" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="18" font-weight="700" fill="#263449">Synthetic S01–S05</text>
+      <text x="438" y="210" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="43" font-weight="750" fill="#2563EB">94.64%</text>
+      <text x="438" y="233" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#64748B">逻辑像素写入量减少</text>
+      <line x1="438" y1="250" x2="758" y2="250" stroke="#E8EDF4"/>
+      <text x="438" y="279" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">SPF 写入</text>
+      <text x="758" y="279" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#475569">2.277B</text>
+      <rect x="438" y="288" width="260" height="7" rx="3.5" fill="#CBD5E1"/>
+      <text x="438" y="319" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">DTF 写入</text>
+      <text x="758" y="319" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#2563EB">0.122B</text>
+      <rect x="438" y="328" width="13.934708307779756" height="7" rx="3.5" fill="#2563EB"/>
+    </g><g>
+      <rect x="804" y="105" width="364" height="260" rx="18" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <path d="M 822 105 H 1150" stroke="#7C3AED" stroke-width="6" stroke-linecap="round"/>
+      <text x="826" y="147" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="18" font-weight="700" fill="#263449">TIGER</text>
+      <text x="826" y="210" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="43" font-weight="750" fill="#7C3AED">24.71%</text>
+      <text x="826" y="233" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#64748B">逻辑像素写入量减少</text>
+      <line x1="826" y1="250" x2="1146" y2="250" stroke="#E8EDF4"/>
+      <text x="826" y="279" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">SPF 写入</text>
+      <text x="1146" y="279" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#475569">4.367B</text>
+      <rect x="826" y="288" width="260" height="7" rx="3.5" fill="#CBD5E1"/>
+      <text x="826" y="319" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">DTF 写入</text>
+      <text x="1146" y="319" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#7C3AED">3.288B</text>
+      <rect x="826" y="328" width="195.76032818664234" height="7" rx="3.5" fill="#7C3AED"/>
+    </g>
+<text x="32" y="430" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="17" font-weight="700" fill="#263449">扫描工作区</text>
+<g>
+      <rect x="28" y="460" width="364" height="250" rx="18" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <text x="50" y="502" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="18" font-weight="700" fill="#263449">PolyTopoBench</text>
+      <rect x="50" y="521" width="320" height="1" fill="#E8EDF4"/>
+      <text x="50" y="551" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#64748B">中位工作区</text>
+      <rect x="50" y="565" width="150" height="47" rx="9" fill="#F1F5F9"/>
+      <rect x="212" y="565" width="158" height="47" rx="9" fill="#ECFDF5"/>
+      <text x="62" y="584" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" fill="#64748B">SPF</text>
+      <text x="62" y="602" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#334155">16,820 B</text>
+      <text x="224" y="584" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" fill="#0F766E">DTF</text>
+      <text x="224" y="602" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#0F766E">16,428 B</text>
+      <text x="50" y="644" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#64748B">最大工作区</text>
+      <rect x="50" y="658" width="150" height="39" rx="9" fill="#F1F5F9"/>
+      <rect x="212" y="658" width="158" height="39" rx="9" fill="#ECFDF5"/>
+      <text x="62" y="682" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" font-weight="700" fill="#334155">117,288 B</text>
+      <text x="224" y="682" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" font-weight="700" fill="#0F766E">149,560 B</text>
+    </g><g>
+      <rect x="416" y="460" width="364" height="250" rx="18" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <text x="438" y="502" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="18" font-weight="700" fill="#263449">Synthetic S01–S05</text>
+      <rect x="438" y="521" width="320" height="1" fill="#E8EDF4"/>
+      <text x="438" y="551" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#64748B">中位工作区</text>
+      <rect x="438" y="565" width="150" height="47" rx="9" fill="#F1F5F9"/>
+      <rect x="600" y="565" width="158" height="47" rx="9" fill="#ECFDF5"/>
+      <text x="450" y="584" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" fill="#64748B">SPF</text>
+      <text x="450" y="602" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#334155">70,752 B</text>
+      <text x="612" y="584" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" fill="#0F766E">DTF</text>
+      <text x="612" y="602" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#0F766E">89,184 B</text>
+      <text x="438" y="644" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#64748B">最大工作区</text>
+      <rect x="438" y="658" width="150" height="39" rx="9" fill="#F1F5F9"/>
+      <rect x="600" y="658" width="158" height="39" rx="9" fill="#ECFDF5"/>
+      <text x="450" y="682" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" font-weight="700" fill="#334155">2,261,000 B</text>
+      <text x="612" y="682" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" font-weight="700" fill="#0F766E">2,850,824 B</text>
+    </g><g>
+      <rect x="804" y="460" width="364" height="250" rx="18" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <text x="826" y="502" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="18" font-weight="700" fill="#263449">TIGER</text>
+      <rect x="826" y="521" width="320" height="1" fill="#E8EDF4"/>
+      <text x="826" y="551" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#64748B">中位工作区</text>
+      <rect x="826" y="565" width="150" height="47" rx="9" fill="#F1F5F9"/>
+      <rect x="988" y="565" width="158" height="47" rx="9" fill="#ECFDF5"/>
+      <text x="838" y="584" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" fill="#64748B">SPF</text>
+      <text x="838" y="602" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#334155">6,070,428 B</text>
+      <text x="1000" y="584" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" fill="#0F766E">DTF</text>
+      <text x="1000" y="602" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#0F766E">7,957,644 B</text>
+      <text x="826" y="644" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#64748B">最大工作区</text>
+      <rect x="826" y="658" width="150" height="39" rx="9" fill="#F1F5F9"/>
+      <rect x="988" y="658" width="158" height="39" rx="9" fill="#ECFDF5"/>
+      <text x="838" y="682" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" font-weight="700" fill="#334155">294,670,072 B</text>
+      <text x="1000" y="682" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" font-weight="700" fill="#0F766E">384,135,824 B</text>
+    </g>
+<text x="32" y="738" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="11" fill="#64748B">工作区不包含输入几何和输出栅格，也不等同于进程 RSS。</text>
+</svg>

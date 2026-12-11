@@ -76,11 +76,9 @@ The scan can therefore recover the deepest active node without explicitly storin
 
 A single global sweep maintains two XOR states and a separate boundary-candidate channel:
 
-| Event | Role |
-|:---:|---|
-| `PLUS` | Updates the positive-perturbation state |
-| `MINUS` | Updates the negative-perturbation state |
-| `POINT` | Collects non-horizontal edge and vertex boundary candidates |
+- **`PLUS`** updates the positive-perturbation state.
+- **`MINUS`** updates the negative-perturbation state.
+- **`POINT`** collects non-horizontal edge and vertex boundary candidates.
 
 All events at the same column are aggregated before decoding. The two decoded states and the `POINT` candidate are resolved using the depth/operation/user-ID priority order. The paper proves the candidate decomposition, XOR cancellation, and correctness of the abstract scan.
 
@@ -92,31 +90,9 @@ The implementation uses exact geometric predicates over the dyadic values repres
 
 The paper compares DualTopoFill (DTF) with the current sequential-overwrite baseline, SequentialPolygonFill (SPF), through their **validated scan interfaces**. Each case has 30 paired measurements. We compute a median per case, form the case-level speedup $s_i=T_{S,i}/T_{D,i}$, and report the geometric mean across cases.
 
-<div align="center">
-<table>
-<thead><tr><th align="center">PolyTopoBench</th><th align="center">Synthetic TRSB S01–S05</th><th align="center">TIGER</th></tr></thead>
-<tbody><tr>
-<td align="center"><h2>1.609×</h2><strong>4,616 cases</strong></td>
-<td align="center"><h2>7.203×</h2><strong>516 cases</strong></td>
-<td align="center"><h2>1.391×</h2><strong>928 cases</strong></td>
-</tr></tbody>
-</table>
-</div>
+![Benchmark performance cards showing speedup, case count, scan medians, and wins](./assets/benchmark-performance-en.svg)
 
-**Aggregate results**
-
-<table>
-<thead>
-<tr><th>Dataset</th><th align="right">Cases</th><th align="right">SPF scan median</th><th align="right">DTF scan median</th><th align="right">Geometric-mean speedup</th><th align="right">SPF wins / ties / DTF wins</th></tr>
-</thead>
-<tbody>
-<tr><td><strong>PolyTopoBench</strong></td><td align="right">4,616</td><td align="right">0.089875 ms</td><td align="right">0.040775 ms</td><td align="right"><strong>1.609×</strong></td><td align="right">926 / 2 / 3,688</td></tr>
-<tr><td><strong>Synthetic S01–S05</strong></td><td align="right">516</td><td align="right">0.125675 ms</td><td align="right">0.017600 ms</td><td align="right"><strong>7.203×</strong></td><td align="right">2 / 2 / 512</td></tr>
-<tr><td><strong>TIGER</strong></td><td align="right">928</td><td align="right">2.093775 ms</td><td align="right">1.602550 ms</td><td align="right"><strong>1.391×</strong></td><td align="right">4 / 0 / 924</td></tr>
-</tbody>
-</table>
-
-<sub>Time columns are the cross-case medians of the per-case 30-run medians. Speedups are computed per case and then summarized by a geometric mean; these are different aggregation procedures. Values above 1 favor DTF.</sub>
+<sub>Time values are the cross-case medians of per-case 30-run medians. Speedups are computed per case and then summarized by geometric mean; these are different aggregation procedures. Values above 1 favor DTF.</sub>
 
 ### Subgroup Speedup Breakdown
 
@@ -126,45 +102,17 @@ The paper compares DualTopoFill (DTF) with the current sequential-overwrite base
 
 Cases are resampled with replacement 10,000 times per group, and the geometric mean of case-level speedups is recomputed:
 
-<table>
-<thead><tr><th>Dataset / stratum</th><th align="right">Cases</th><th align="right">95% percentile interval</th></tr></thead>
-<tbody>
-<tr><td>PolyTopoBench, all</td><td align="right">4,616</td><td align="right">[1.584, 1.634]</td></tr>
-<tr><td>PolyTopoBench, empty</td><td align="right">657</td><td align="right">[0.635, 0.645]</td></tr>
-<tr><td>PolyTopoBench, non-empty</td><td align="right">3,959</td><td align="right">[1.852, 1.898]</td></tr>
-<tr><td>Synthetic S01–S05</td><td align="right">516</td><td align="right">[6.612, 7.856]</td></tr>
-<tr><td>TIGER</td><td align="right">928</td><td align="right">[1.381, 1.401]</td></tr>
-</tbody>
-</table>
+![95% case-bootstrap percentile intervals for case-level geometric-mean speedups](./assets/benchmark-bootstrap-en.svg)
 
 **Performance depends on input composition.** DTF is slower on the 657-case PolyTopoBench empty stratum (0.640×), but faster on the 3,959 non-empty cases (1.874×). The overall 1.609× result does not imply a uniform advantage across all inputs.
 
-### Logical Pixel Writes
+### Logical Pixel Writes and Scan Workspace
 
-An independent counter build recorded the following logical pixel writes; these counters were collected separately from the timing runs.
+![Logical pixel-write reductions and SPF/DTF median and maximum scan-workspace comparisons across the three datasets](./assets/benchmark-resources-en.svg)
 
-<table>
-<thead><tr><th>Dataset</th><th align="right">SPF writes</th><th align="right">DTF writes</th><th align="right">Reduction</th></tr></thead>
-<tbody>
-<tr><td>PolyTopoBench</td><td align="right">1,466,679,800</td><td align="right">1,210,056,704</td><td align="right"><strong>17.50%</strong></td></tr>
-<tr><td>Synthetic S01–S05</td><td align="right">2,276,889,248</td><td align="right">122,029,952</td><td align="right"><strong>94.64%</strong></td></tr>
-<tr><td>TIGER</td><td align="right">4,367,180,059</td><td align="right">3,288,156,160</td><td align="right"><strong>24.71%</strong></td></tr>
-</tbody>
-</table>
+“Writes” refers to logical pixel-write counts, not CPU store instructions, cache traffic, memory-bus transactions, or measured memory-bandwidth reductions. These counts come from an independent counter build, not hardware counters collected during the 30-run timing measurements.
 
-These are logical pixel-write counts, not CPU store-instruction counts, cache traffic, memory-bus transactions, or measured memory-bandwidth reductions.
-
-### Scan-Workspace Cost
-
-Workspace excludes input geometry and output rasters; it is not process RSS.
-
-| Dataset | SPF median | DTF median | SPF maximum | DTF maximum |
-|---|---:|---:|---:|---:|
-| PolyTopoBench | 16,820 B | 16,428 B | 117,288 B | 149,560 B |
-| Synthetic S01–S05 | 70,752 B | 89,184 B | 2,261,000 B | 2,850,824 B |
-| TIGER | 6,070,428 B | 7,957,644 B | 294,670,072 B | 384,135,824 B |
-
-DTF's maximum workspace is larger in all three groups; its median workspace is also larger on Synthetic and TIGER.
+Workspace excludes input geometry and output rasters; it is not process RSS. DTF's maximum workspace is larger in all three dataset groups, and its median workspace is also larger on Synthetic and TIGER.
 
 ## Evaluation Protocol and Scope
 
