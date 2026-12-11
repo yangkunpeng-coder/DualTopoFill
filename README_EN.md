@@ -19,14 +19,14 @@ This repository accompanies the manuscript **“DualTopoFill: Dual-Perturbation 
 
 Each ring has a parent, a `PAINT` or `HOLE` operation, and a class label. For a pixel center $p$, the winner is selected from all covering closed regions by the lexicographically largest priority key:
 
-```math
-\pi_i=(d_i,h_i,-\operatorname{id}_i),\qquad
+$$
+\pi_i=(d_i,h_i,-\text{id}_i),\qquad
 h_i=
 \begin{cases}
 1,&\text{HOLE},\\
 0,&\text{PAINT}.
 \end{cases}
-```
+$$
 
 Greater depth wins; at equal depth, HOLE precedes PAINT; if both are equal, the smaller user ID wins. A `HOLE` is a zero-label candidate in this priority competition, not an irreversible geometric subtraction. A deeper `PAINT` descendant can therefore create a labeled region inside a hole.
 
@@ -36,19 +36,19 @@ Greater depth wins; at equal depth, HOLE precedes PAINT; if both are equal, the 
 
 For a pixel center $p=(X,Y)$, define two anisotropic symbolic perturbations:
 
-```math
+$$
 p^\sigma_\varepsilon=
 (X+\varepsilon,\;Y+\sigma\varepsilon^2),
 \qquad \sigma\in\{+1,-1\},\quad \varepsilon>0.
-```
+$$
 
 Here $\varepsilon$ is a mathematical positive infinitesimal; the implementation does not evaluate it numerically or construct floating-point offset points.
 
 The paper proves the closed-region candidate decomposition:
 
-```math
+$$
 \boxed{C(p)=I^+(p)\cup I^-(p)\cup E(p)}
-```
+$$
 
 The two strict-interior sets $I^+(p)$ and $I^-(p)$ recover horizontal-edge relative interiors from opposite sides. The exceptional set $E(p)$ contains candidates for hits on non-horizontal edges and polygon vertices.
 
@@ -56,19 +56,19 @@ The two strict-interior sets $I^+(p)$ and $I^-(p)$ recover horizontal-edge relat
 
 Under the validated containment-forest contract, the active strict-interior candidates are either empty or a complete ancestor chain. Assign each node an internal token and define its parent-difference token:
 
-```math
+$$
 u_i=i+1,\qquad u_\bot=0,
-```
+$$
 
-```math
-\delta_i=u_i\oplus u_{\operatorname{parent}(i)}.
-```
+$$
+\delta_i=u_i\oplus u_{\text{parent}(i)}.
+$$
 
 Along a complete chain, intermediate tokens cancel:
 
-```math
+$$
 \bigoplus_{j=0}^{k}\delta_{i_j}=u_{i_k}.
-```
+$$
 
 The scan can therefore recover the deepest active node without explicitly storing the full candidate set. This property relies on the validated forest and sibling-interior disjointness; it does not hold for arbitrary candidate sets.
 
