@@ -12,10 +12,10 @@
       <text x="50" y="233" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#64748B">REDUCTION IN LOGICAL PIXEL WRITES</text>
       <line x1="50" y1="250" x2="370" y2="250" stroke="#E8EDF4"/>
       <text x="50" y="279" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">SPF writes</text>
-      <text x="370" y="279" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#475569">1.467B</text>
+      <text x="370" y="279" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#475569">1,466,679,800</text>
       <rect x="50" y="288" width="260" height="7" rx="3.5" fill="#CBD5E1"/>
       <text x="50" y="319" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">DTF writes</text>
-      <text x="370" y="319" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#0F766E">1.210B</text>
+      <text x="370" y="319" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#0F766E">1,210,056,704</text>
       <rect x="50" y="328" width="214.50813124991564" height="7" rx="3.5" fill="#0F766E"/>
     </g><g>
       <rect x="416" y="105" width="364" height="260" rx="18" fill="#FFFFFF" stroke="#E2E8F0"/>
@@ -25,10 +25,10 @@
       <text x="438" y="233" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#64748B">REDUCTION IN LOGICAL PIXEL WRITES</text>
       <line x1="438" y1="250" x2="758" y2="250" stroke="#E8EDF4"/>
       <text x="438" y="279" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">SPF writes</text>
-      <text x="758" y="279" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#475569">2.277B</text>
+      <text x="758" y="279" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#475569">2,276,889,248</text>
       <rect x="438" y="288" width="260" height="7" rx="3.5" fill="#CBD5E1"/>
       <text x="438" y="319" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">DTF writes</text>
-      <text x="758" y="319" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#2563EB">0.122B</text>
+      <text x="758" y="319" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#2563EB">122,029,952</text>
       <rect x="438" y="328" width="13.934708307779756" height="7" rx="3.5" fill="#2563EB"/>
     </g><g>
       <rect x="804" y="105" width="364" height="260" rx="18" fill="#FFFFFF" stroke="#E2E8F0"/>
@@ -38,10 +38,10 @@
       <text x="826" y="233" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#64748B">REDUCTION IN LOGICAL PIXEL WRITES</text>
       <line x1="826" y1="250" x2="1146" y2="250" stroke="#E8EDF4"/>
       <text x="826" y="279" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">SPF writes</text>
-      <text x="1146" y="279" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#475569">4.367B</text>
+      <text x="1146" y="279" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#475569">4,367,180,059</text>
       <rect x="826" y="288" width="260" height="7" rx="3.5" fill="#CBD5E1"/>
       <text x="826" y="319" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="12" fill="#64748B">DTF writes</text>
-      <text x="1146" y="319" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#7C3AED">3.288B</text>
+      <text x="1146" y="319" text-anchor="end" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#7C3AED">3,288,156,160</text>
       <rect x="826" y="328" width="195.76032818664234" height="7" rx="3.5" fill="#7C3AED"/>
     </g>
 <text x="32" y="430" font-family="Inter,Arial,'Noto Sans SC',sans-serif" font-size="17" font-weight="700" fill="#263449">SCAN WORKSPACE</text>
