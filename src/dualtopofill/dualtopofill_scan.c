@@ -266,23 +266,23 @@ static size_t resolve_row(const pf_polygon *polygons, dtf_scan_workspace *worksp
     size_t plus = 0, minus = 0, begin = 0, spans = 0;
     uint32_t label = 0;
     const size_t width = writer->raster->width;
-    for (size_t j = 0; j < count; )
+    for (size_t event_cursor = 0; event_cursor < count; )
     {
-        const size_t column = workspace->events[j].column;
+        const size_t column = workspace->events[event_cursor].column;
         size_t point = PF_NO_INDEX;
         do
         {
-            const dtf_event event = workspace->events[j++];
-            const size_t i = event_index(event);
-            const size_t delta = workspace->states[i].boundary_count;
+            const dtf_event event = workspace->events[event_cursor++];
+            const size_t edge_index = event_index(event);
+            const size_t delta = workspace->states[edge_index].boundary_count;
             if (event_flags(event) & DTF_PLUS) plus ^= delta;
             if (event_flags(event) & DTF_MINUS) minus ^= delta;
             if (event_flags(event) & DTF_POINT)
             {
-                point = pf_choose_winner(polygons, workspace->states, point, i);
+                point = pf_choose_winner(polygons, workspace->states, point, edge_index);
                 PF_COST_ADD(workspace, candidate_updates, 1);
             }
-        } while (j < count && workspace->events[j].column == column);
+        } while (event_cursor < count && workspace->events[event_cursor].column == column);
         PF_COST_ADD(workspace, event_groups, 1);
         if (column == width) break; /* sentinel is processed but never decoded */
         const uint32_t inside = winner_label(polygons, workspace, plus, minus, PF_NO_INDEX);
@@ -375,18 +375,18 @@ static void replay_row(dtf_scan_workspace *workspace, pf_span_writer *writer, si
 
 static size_t collect_events(dtf_scan_workspace *workspace, size_t *head, size_t row, size_t width, size_t height, size_t *cache_end, size_t first, size_t *pending, size_t *next_row)
 {
-    size_t i = first;
-    while (i != PF_NO_INDEX)
+    size_t edge_index = first;
+    while (edge_index != PF_NO_INDEX)
     {
-        const size_t next = workspace->edges[i].next;
-        workspace->edges[i].next = *head;
-        *head = i;
-        i = next;
-        if (!workspace->row_heads && (i==PF_NO_INDEX || pf_center_bound(workspace->edges[i].lower_point.y,false)!=row)) break;
+        const size_t next = workspace->edges[edge_index].next;
+        workspace->edges[edge_index].next = *head;
+        *head = edge_index;
+        edge_index = next;
+        if (!workspace->row_heads && (edge_index==PF_NO_INDEX || pf_center_bound(workspace->edges[edge_index].lower_point.y,false)!=row)) break;
     }
     if (!workspace->row_heads && first!=PF_NO_INDEX) {
-        *pending=i;
-        *next_row=i==PF_NO_INDEX?height:pf_center_bound(workspace->edges[i].lower_point.y,false);
+        *pending=edge_index;
+        *next_row=edge_index==PF_NO_INDEX?height:pf_center_bound(workspace->edges[edge_index].lower_point.y,false);
     }
     size_t count = 0;
     *cache_end = height;
