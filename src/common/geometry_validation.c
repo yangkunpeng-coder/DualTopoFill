@@ -1,3 +1,14 @@
+/*
+ * geometry_validation.c — 几何与拓扑验证
+ *
+ * 这是两种算法共用的入口验证：环点数、坐标有限性、简单性（自交）、
+ * 面积非零、父子声明、HOLE 严格包含、独立多边形内部不重叠。
+ *
+ * 验证同时把结果写进工作区：排序后的多边形 ID 索引、父索引数组，
+ * 供后续扫描直接复用，避免再算一遍。失败时通过 pf_set_error 记录首个
+ * 违规关系及其位置；多处违规时不保证报告顺序稳定。
+ */
+
 #include "geometry_validation_internal.h"
 #include "geometry_predicates.h"
 #include "workspace_common.h"

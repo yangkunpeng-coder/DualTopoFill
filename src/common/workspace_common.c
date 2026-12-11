@@ -1,3 +1,12 @@
+/*
+ * workspace_common.c — 两种算法共用的工作区工具
+ *
+ * 提供三件事：内存区间重叠判定（pf_ranges_overlap / pf_input_overlaps）、
+ * 顶点总数统计（pf_count_vertices），以及顺序分配器里的对齐预留
+ * （pf_reserve_workspace_array）。这些函数不做任何算法决策，
+ * 只负责让调用者在内核写入前确认"这几块内存互不重叠"。
+ */
+
 #include "workspace_common.h"
 
 bool pf_ranges_overlap(pf_memory_range first, pf_memory_range second)

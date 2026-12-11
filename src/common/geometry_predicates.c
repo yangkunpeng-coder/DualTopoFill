@@ -1,3 +1,13 @@
+/*
+ * geometry_predicates.c — 精确几何谓词
+ *
+ * 提供方向判定（orientation）、中点比较和精确整数运算。所有谓词都以
+ * "像素中心"为采样点，并按 binary64 逐步舍入的契约计算；凡是可能落在
+ * 舍入临界上的判断，都退回到精确整数路径（exact_integer）而不是放宽误差。
+ *
+ * 该文件不分配内存，也不依赖工作区；统计计数通过 pf_cost_stats 透传。
+ */
+
 #include "geometry_predicates.h"
 
 #include <float.h>

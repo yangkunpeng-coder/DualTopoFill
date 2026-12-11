@@ -1,3 +1,10 @@
+/*
+ * workspace.c — SequentialPolygonFill 工作区布局
+ *
+ * 与 dualtopofill/workspace.c 结构相同：按 P/E/H 依次切出行头、边、
+ * 事件、排序缓冲和优先级数组；查询容量时传 NULL 内存复用同一套布局逻辑。
+ */
+
 #include "workspace_internal.h"
 
 typedef union spf_scan_alignment_types

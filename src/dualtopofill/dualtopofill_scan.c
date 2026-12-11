@@ -1,3 +1,18 @@
+/*
+ * dualtopofill_scan.c — DualTopoFill 全局扫描内核
+ *
+ * 一次全局扫描为每个逻辑像素确定唯一标签：边事件按列分组，用双符号
+ * 扰动（plus/minus）和父链异或差分做覆盖计数，边界事件再参与一次
+ * 候选比较。整数快路径（grid_key）与浮点快路径（fast_key）只在能证明
+ * 与精确谓词一致时才启用，否则退回公共的二进制64谓词。
+ *
+ * 关键不变量：
+ * - 事件编码 dtf_event.encoded 的低 3 位是标志，高位是边索引。
+ * - 列等于 width 的事件是哨兵，只参与分组，不参与解码。
+ * - 边缓存 dtf_edge_cache.key 的 bit0/bit1 表示整数/浮点快路径可用，
+ *   bit2 与更高位缓存命中点事件；valid_until_row 之前的行可直接复用。
+ */
+
 #define DTF_FAST_ZERO 1
 #include "dualtopofill_scan.h"
 #include "scan_primitives.h"

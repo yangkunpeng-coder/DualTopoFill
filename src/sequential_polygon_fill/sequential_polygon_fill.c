@@ -1,3 +1,11 @@
+/*
+ * sequential_polygon_fill.c — SequentialPolygonFill 内核
+ *
+ * 原始基线算法：逐行收集活动边，按覆盖优先级排序后顺序写入像素标签，
+ * 后写的标签覆盖先写的。它是 DualTopoFill 的对照组，语义上不保证
+ * 每个逻辑像素只写一次，因此性能对比只在公共已验证接口区间内进行。
+ */
+
 #include "sequential_polygon_fill.h"
 #include "scan_primitives.h"
 

@@ -1,6 +1,22 @@
+/*
+ * raster_contract.c — 输出栅格的内存契约检查
+ *
+ * 两个入口分别是：检查 raster 描述符本身是否合法（pf_check_raster），
+ * 以及检查"已验证上下文 + 输出 + 工作区 + error"四块内存是否互不重叠
+ * （pf_check_validated_raster）。重叠检查必须在内核写入之前完成，
+ * 这样任何失败都不会破坏调用者的缓冲区。
+ */
+
 #include "raster_contract.h"
 #include "workspace_common.h"
 
+/*
+ * 校验栅格描述符并计算逻辑像素占用的字节数。
+ *
+ * 拒绝条件：空指针、宽高为 0、stride 小于宽、背景值非 0（v0.1 只支持 0）。
+ * storage_count 按"最后一行只算 width 个像素"计算，行尾 padding 不属于
+ * 契约范围，内核也不会写它。
+ */
 pf_status pf_check_raster(const pf_raster *raster, size_t *pixel_bytes)
 {
     *pixel_bytes = 0;
@@ -24,6 +40,13 @@ pf_status pf_check_raster(const pf_raster *raster, size_t *pixel_bytes)
     return PF_STATUS_OK;
 }
 
+/*
+ * 已验证栅格化的完整前置换检查。
+ *
+ * 顺序有讲究：先查 error 与其余各块是否重叠（error 可能被写入），
+ * 再判上下文有效性，然后才检查栅格描述符与尺寸一致性。
+ * 后置：任何返回非 OK 的情形下，输出缓冲区和 error 之外的内存均未被修改。
+ */
 pf_status pf_check_validated_raster(
     const pf_validated_geometry *validated, const pf_raster *raster,
     void *workspace, size_t workspace_size, pf_error *error)
