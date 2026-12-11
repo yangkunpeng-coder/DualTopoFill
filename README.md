@@ -104,29 +104,128 @@ $$
 
 论文比较 DualTopoFill（DTF）与当前顺序覆盖基线 SequentialPolygonFill（SPF）的**已验证扫描接口**。每个案例进行 30 组配对测量，先计算每个案例的 30 次测量中位数，再计算案例级加速比 $s_i=T_{S,i}/T_{D,i}$，最后对案例级加速比取几何平均数。
 
-![三个数据集的扫描性能卡片：加速比、案例数、扫描时间和胜出案例数](./assets/benchmark-performance-zh.svg)
+### 各数据集总体性能
 
-<sub>扫描时间为各案例 30 次测量中位数的跨案例中位数；加速比为逐案例计算后再取几何平均。两者统计口径不同。加速比大于 1 表示 DTF 更快。</sub>
+<table align="center" width="92%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">数据集（计时案例数）</th><th scope="col" align="right">SPF 中位时间<br>（ms）</th><th scope="col" align="right">DTF 中位时间<br>（ms）</th><th scope="col" align="right">几何平均加速比</th></tr></thead>
+<tbody>
+<tr><td align="left">PolyTopoBench<br><sub>n = 4,616</sub></td><td align="right">0.089875</td><td align="right">0.040775</td><td align="right"><strong>1.609×</strong></td></tr>
+<tr><td align="left">Synthetic TRSB S01–S05<br><sub>n = 516</sub></td><td align="right">0.125675</td><td align="right">0.017600</td><td align="right"><strong>7.203×</strong></td></tr>
+<tr><td align="left">TIGER<br><sub>n = 928</sub></td><td align="right">2.093775</td><td align="right">1.602550</td><td align="right"><strong>1.391×</strong></td></tr>
+</tbody>
+</table>
+
+<p align="center"><sub>扫描时间为各案例 30 次测量中位数的跨案例中位数；加速比为逐案例计算后再取几何平均。两者统计口径不同。加速比大于 1 表示 DTF 更快。</sub></p>
+
+### 案例胜负统计
+
+<table align="center" width="78%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">数据集</th><th scope="col" align="right">SPF 胜出</th><th scope="col" align="right">平局</th><th scope="col" align="right">DTF 胜出</th></tr></thead>
+<tbody>
+<tr><td align="left">PolyTopoBench</td><td align="right">926</td><td align="right">2</td><td align="right">3,688</td></tr>
+<tr><td align="left">Synthetic TRSB S01–S05</td><td align="right">2</td><td align="right">2</td><td align="right">512</td></tr>
+<tr><td align="left">TIGER</td><td align="right">4</td><td align="right">0</td><td align="right">924</td></tr>
+</tbody>
+</table>
 
 ### 分组加速比
 
-![不同数据集子组的逐案例几何平均扫描加速比](./assets/performance_breakdown.svg)
+**PolyTopoBench 子组**
+
+<table align="center" width="76%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">PolyTopoBench 子组</th><th scope="col" align="right">几何平均加速比</th></tr></thead>
+<tbody>
+<tr><td align="left">Deventer road</td><td align="right"><strong>2.195×</strong></td></tr>
+<tr><td align="left">Deventer unvegetated</td><td align="right"><strong>1.865×</strong></td></tr>
+<tr><td align="left">Deventer vegetation</td><td align="right"><strong>3.150×</strong></td></tr>
+<tr><td align="left">Inria building</td><td align="right"><strong>1.410×</strong></td></tr>
+<tr><td align="left">空案例子集</td><td align="right"><strong>0.640×</strong></td></tr>
+<tr><td align="left">非空案例子集</td><td align="right"><strong>1.874×</strong></td></tr>
+</tbody>
+</table>
+
+**Synthetic TRSB 子组**
+
+<table align="center" width="78%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">Synthetic 子组</th><th scope="col" align="right">案例数</th><th scope="col" align="right">几何平均加速比</th></tr></thead>
+<tbody>
+<tr><td align="left">S01</td><td align="right">60</td><td align="right"><strong>9.858×</strong></td></tr>
+<tr><td align="left">S02</td><td align="right">144</td><td align="right"><strong>14.421×</strong></td></tr>
+<tr><td align="left">S03</td><td align="right">96</td><td align="right"><strong>5.589×</strong></td></tr>
+<tr><td align="left">S04</td><td align="right">120</td><td align="right"><strong>3.242×</strong></td></tr>
+<tr><td align="left">S05</td><td align="right">96</td><td align="right"><strong>7.304×</strong></td></tr>
+</tbody>
+</table>
+
+**TIGER 图层与栅格分辨率**
+
+<table align="center" width="90%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">TIGER 图层</th><th scope="col" align="right">512</th><th scope="col" align="right">1,024</th><th scope="col" align="right">2,048</th><th scope="col" align="right">4,096</th></tr></thead>
+<tbody>
+<tr><td align="left">bg</td><td align="right">1.527×</td><td align="right">1.449×</td><td align="right">1.274×</td><td align="right">1.339×</td></tr>
+<tr><td align="left">block</td><td align="right">1.573×</td><td align="right">1.469×</td><td align="right">1.339×</td><td align="right">1.290×</td></tr>
+<tr><td align="left">county</td><td align="right">1.601×</td><td align="right">1.452×</td><td align="right">1.172×</td><td align="right">1.307×</td></tr>
+<tr><td align="left">tract</td><td align="right">1.516×</td><td align="right">1.442×</td><td align="right">1.255×</td><td align="right">1.334×</td></tr>
+</tbody>
+</table>
+
+<p align="center"><sub>每个 TIGER 单元格包含 58 个县级案例；数值为案例级几何平均扫描加速比。PolyTopoBench 任务组与空/非空案例分层是交叉视图，不应视为互斥分区。</sub></p>
 
 ### 案例 Bootstrap 区间
 
-对每组案例进行 10,000 次有放回重采样，重新计算案例级加速比的几何平均数：
+每组案例进行 10,000 次有放回重采样，重新计算案例级加速比的几何平均数：
 
-![案例级加速比的 95% Bootstrap 百分位区间](./assets/benchmark-bootstrap-zh.svg)
+<table align="center" width="84%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">数据范围</th><th scope="col" align="right">案例数</th><th scope="col" align="right">95% 百分位区间</th></tr></thead>
+<tbody>
+<tr><td align="left">PolyTopoBench（全部）</td><td align="right">4,616</td><td align="right"><strong>[1.584, 1.634]</strong></td></tr>
+<tr><td align="left">PolyTopoBench（空案例）</td><td align="right">657</td><td align="right"><strong>[0.635, 0.645]</strong></td></tr>
+<tr><td align="left">PolyTopoBench（非空案例）</td><td align="right">3,959</td><td align="right"><strong>[1.852, 1.898]</strong></td></tr>
+<tr><td align="left">Synthetic S01–S05</td><td align="right">516</td><td align="right"><strong>[6.612, 7.856]</strong></td></tr>
+<tr><td align="left">TIGER</td><td align="right">928</td><td align="right"><strong>[1.381, 1.401]</strong></td></tr>
+</tbody>
+</table>
 
 **输入分布会影响性能。** PolyTopoBench 的空案例子集加速比为 0.640×，DTF 在该子集上慢于 SPF；非空案例子集为 1.874×。因此，整体 1.609× 不代表 DTF 对所有输入都更快。
 
-### 逻辑像素写入量与扫描工作区
+### 逻辑像素写入量
 
-![三个数据集的逻辑像素写入量减少比例，以及 SPF/DTF 扫描工作区中位数和最大值对比](./assets/benchmark-resources-zh.svg)
+<table align="center" width="92%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">数据集</th><th scope="col" align="right">SPF 写入次数</th><th scope="col" align="right">DTF 写入次数</th><th scope="col" align="right">减少比例</th></tr></thead>
+<tbody>
+<tr><td align="left">PolyTopoBench</td><td align="right">1,466,679,800</td><td align="right">1,210,056,704</td><td align="right"><strong>17.50%</strong></td></tr>
+<tr><td align="left">Synthetic S01–S05</td><td align="right">2,276,889,248</td><td align="right">122,029,952</td><td align="right"><strong>94.64%</strong></td></tr>
+<tr><td align="left">TIGER</td><td align="right">4,367,180,059</td><td align="right">3,288,156,160</td><td align="right"><strong>24.71%</strong></td></tr>
+</tbody>
+</table>
 
-这里的“写入量”指逻辑像素写入次数，不代表 CPU store 指令数、缓存流量、内存总线事务或实测内存带宽下降。写入量来自独立计数构建，并非 30 次计时运行中的硬件计数器。
+<p align="center"><sub>“写入量”指逻辑像素写入次数，不代表 CPU store 指令数、缓存流量、内存总线事务或实测内存带宽下降。计数来自独立计数构建，并非 30 次计时运行中的硬件计数器。</sub></p>
 
-工作区不包含输入几何和输出栅格，也不等同于进程 RSS。DTF 的最大工作区在三个数据集上均高于 SPF；中位工作区在 Synthetic 和 TIGER 上也更高。
+### 扫描工作区
+
+**中位工作区**
+
+<table align="center" width="82%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">数据集</th><th scope="col" align="right">SPF 中位工作区（B）</th><th scope="col" align="right">DTF 中位工作区（B）</th></tr></thead>
+<tbody>
+<tr><td align="left">PolyTopoBench</td><td align="right">16,820</td><td align="right">16,428</td></tr>
+<tr><td align="left">Synthetic S01–S05</td><td align="right">70,752</td><td align="right">89,184</td></tr>
+<tr><td align="left">TIGER</td><td align="right">6,070,428</td><td align="right">7,957,644</td></tr>
+</tbody>
+</table>
+
+**最大工作区**
+
+<table align="center" width="82%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">数据集</th><th scope="col" align="right">SPF 最大工作区（B）</th><th scope="col" align="right">DTF 最大工作区（B）</th></tr></thead>
+<tbody>
+<tr><td align="left">PolyTopoBench</td><td align="right">117,288</td><td align="right">149,560</td></tr>
+<tr><td align="left">Synthetic S01–S05</td><td align="right">2,261,000</td><td align="right">2,850,824</td></tr>
+<tr><td align="left">TIGER</td><td align="right">294,670,072</td><td align="right">384,135,824</td></tr>
+</tbody>
+</table>
+
+<p align="center"><sub>工作区不包含输入几何和输出栅格，也不等同于进程 RSS。DTF 的最大工作区在三个数据集上均高于 SPF；中位工作区在 Synthetic 和 TIGER 上也更高。</sub></p>
 
 ## 实验设置与结论边界
 

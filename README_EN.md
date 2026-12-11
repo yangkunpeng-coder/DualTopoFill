@@ -90,29 +90,128 @@ The implementation uses exact geometric predicates over the dyadic values repres
 
 The paper compares DualTopoFill (DTF) with the current sequential-overwrite baseline, SequentialPolygonFill (SPF), through their **validated scan interfaces**. Each case has 30 paired measurements. We compute a median per case, form the case-level speedup $s_i=T_{S,i}/T_{D,i}$, and report the geometric mean across cases.
 
-![Benchmark performance cards showing speedup, case count, scan medians, and wins](./assets/benchmark-performance-en.svg)
+### Overall Performance by Dataset
 
-<sub>Time values are the cross-case medians of per-case 30-run medians. Speedups are computed per case and then summarized by geometric mean; these are different aggregation procedures. Values above 1 favor DTF.</sub>
+<table align="center" width="92%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">Dataset (timed cases)</th><th scope="col" align="right">SPF median<br>(ms)</th><th scope="col" align="right">DTF median<br>(ms)</th><th scope="col" align="right">Geometric-mean speedup</th></tr></thead>
+<tbody>
+<tr><td align="left">PolyTopoBench<br><sub>n = 4,616</sub></td><td align="right">0.089875</td><td align="right">0.040775</td><td align="right"><strong>1.609×</strong></td></tr>
+<tr><td align="left">Synthetic TRSB S01–S05<br><sub>n = 516</sub></td><td align="right">0.125675</td><td align="right">0.017600</td><td align="right"><strong>7.203×</strong></td></tr>
+<tr><td align="left">TIGER<br><sub>n = 928</sub></td><td align="right">2.093775</td><td align="right">1.602550</td><td align="right"><strong>1.391×</strong></td></tr>
+</tbody>
+</table>
+
+<p align="center"><sub>Time values are the cross-case medians of per-case 30-run medians. Speedups are computed per case and then summarized by geometric mean; these are different aggregation procedures. Values above 1 favor DTF.</sub></p>
+
+### Case-Level Wins and Ties
+
+<table align="center" width="78%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">Dataset</th><th scope="col" align="right">SPF wins</th><th scope="col" align="right">Ties</th><th scope="col" align="right">DTF wins</th></tr></thead>
+<tbody>
+<tr><td align="left">PolyTopoBench</td><td align="right">926</td><td align="right">2</td><td align="right">3,688</td></tr>
+<tr><td align="left">Synthetic TRSB S01–S05</td><td align="right">2</td><td align="right">2</td><td align="right">512</td></tr>
+<tr><td align="left">TIGER</td><td align="right">4</td><td align="right">0</td><td align="right">924</td></tr>
+</tbody>
+</table>
 
 ### Subgroup Speedup Breakdown
 
-![Per-case geometric-mean scan speedups by dataset subgroup](./assets/performance_breakdown.svg)
+**PolyTopoBench subgroups**
+
+<table align="center" width="76%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">PolyTopoBench subgroup</th><th scope="col" align="right">Geometric-mean speedup</th></tr></thead>
+<tbody>
+<tr><td align="left">Deventer road</td><td align="right"><strong>2.195×</strong></td></tr>
+<tr><td align="left">Deventer unvegetated</td><td align="right"><strong>1.865×</strong></td></tr>
+<tr><td align="left">Deventer vegetation</td><td align="right"><strong>3.150×</strong></td></tr>
+<tr><td align="left">Inria building</td><td align="right"><strong>1.410×</strong></td></tr>
+<tr><td align="left">Empty stratum</td><td align="right"><strong>0.640×</strong></td></tr>
+<tr><td align="left">Non-empty stratum</td><td align="right"><strong>1.874×</strong></td></tr>
+</tbody>
+</table>
+
+**Synthetic TRSB subgroups**
+
+<table align="center" width="78%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">Synthetic subgroup</th><th scope="col" align="right">Cases</th><th scope="col" align="right">Geometric-mean speedup</th></tr></thead>
+<tbody>
+<tr><td align="left">S01</td><td align="right">60</td><td align="right"><strong>9.858×</strong></td></tr>
+<tr><td align="left">S02</td><td align="right">144</td><td align="right"><strong>14.421×</strong></td></tr>
+<tr><td align="left">S03</td><td align="right">96</td><td align="right"><strong>5.589×</strong></td></tr>
+<tr><td align="left">S04</td><td align="right">120</td><td align="right"><strong>3.242×</strong></td></tr>
+<tr><td align="left">S05</td><td align="right">96</td><td align="right"><strong>7.304×</strong></td></tr>
+</tbody>
+</table>
+
+**TIGER layers and raster resolutions**
+
+<table align="center" width="90%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">TIGER layer</th><th scope="col" align="right">512</th><th scope="col" align="right">1,024</th><th scope="col" align="right">2,048</th><th scope="col" align="right">4,096</th></tr></thead>
+<tbody>
+<tr><td align="left">bg</td><td align="right">1.527×</td><td align="right">1.449×</td><td align="right">1.274×</td><td align="right">1.339×</td></tr>
+<tr><td align="left">block</td><td align="right">1.573×</td><td align="right">1.469×</td><td align="right">1.339×</td><td align="right">1.290×</td></tr>
+<tr><td align="left">county</td><td align="right">1.601×</td><td align="right">1.452×</td><td align="right">1.172×</td><td align="right">1.307×</td></tr>
+<tr><td align="left">tract</td><td align="right">1.516×</td><td align="right">1.442×</td><td align="right">1.255×</td><td align="right">1.334×</td></tr>
+</tbody>
+</table>
+
+<p align="center"><sub>Each TIGER cell contains 58 county-level cases; values are case-level geometric-mean scan speedups. PolyTopoBench task groups and empty/non-empty strata are overlapping views, not mutually exclusive partitions.</sub></p>
 
 ### Case-Bootstrap Intervals
 
 Cases are resampled with replacement 10,000 times per group, and the geometric mean of case-level speedups is recomputed:
 
-![95% case-bootstrap percentile intervals for case-level geometric-mean speedups](./assets/benchmark-bootstrap-en.svg)
+<table align="center" width="84%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">Dataset group</th><th scope="col" align="right">Cases</th><th scope="col" align="right">95% percentile interval</th></tr></thead>
+<tbody>
+<tr><td align="left">PolyTopoBench (all)</td><td align="right">4,616</td><td align="right"><strong>[1.584, 1.634]</strong></td></tr>
+<tr><td align="left">PolyTopoBench (empty)</td><td align="right">657</td><td align="right"><strong>[0.635, 0.645]</strong></td></tr>
+<tr><td align="left">PolyTopoBench (non-empty)</td><td align="right">3,959</td><td align="right"><strong>[1.852, 1.898]</strong></td></tr>
+<tr><td align="left">Synthetic S01–S05</td><td align="right">516</td><td align="right"><strong>[6.612, 7.856]</strong></td></tr>
+<tr><td align="left">TIGER</td><td align="right">928</td><td align="right"><strong>[1.381, 1.401]</strong></td></tr>
+</tbody>
+</table>
 
 **Performance depends on input composition.** DTF is slower on the 657-case PolyTopoBench empty stratum (0.640×), but faster on the 3,959 non-empty cases (1.874×). The overall 1.609× result does not imply a uniform advantage across all inputs.
 
-### Logical Pixel Writes and Scan Workspace
+### Logical Pixel Writes
 
-![Logical pixel-write reductions and SPF/DTF median and maximum scan-workspace comparisons across the three datasets](./assets/benchmark-resources-en.svg)
+<table align="center" width="92%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">Dataset</th><th scope="col" align="right">SPF writes</th><th scope="col" align="right">DTF writes</th><th scope="col" align="right">Reduction</th></tr></thead>
+<tbody>
+<tr><td align="left">PolyTopoBench</td><td align="right">1,466,679,800</td><td align="right">1,210,056,704</td><td align="right"><strong>17.50%</strong></td></tr>
+<tr><td align="left">Synthetic S01–S05</td><td align="right">2,276,889,248</td><td align="right">122,029,952</td><td align="right"><strong>94.64%</strong></td></tr>
+<tr><td align="left">TIGER</td><td align="right">4,367,180,059</td><td align="right">3,288,156,160</td><td align="right"><strong>24.71%</strong></td></tr>
+</tbody>
+</table>
 
-“Writes” refers to logical pixel-write counts, not CPU store instructions, cache traffic, memory-bus transactions, or measured memory-bandwidth reductions. These counts come from an independent counter build, not hardware counters collected during the 30-run timing measurements.
+<p align="center"><sub>“Writes” refers to logical pixel-write counts, not CPU store instructions, cache traffic, memory-bus transactions, or measured memory-bandwidth reductions. Counts come from an independent counter build, not hardware counters collected during the 30-run timing measurements.</sub></p>
 
-Workspace excludes input geometry and output rasters; it is not process RSS. DTF's maximum workspace is larger in all three dataset groups, and its median workspace is also larger on Synthetic and TIGER.
+### Scan Workspace
+
+**Median workspace**
+
+<table align="center" width="82%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">Dataset</th><th scope="col" align="right">SPF median workspace (B)</th><th scope="col" align="right">DTF median workspace (B)</th></tr></thead>
+<tbody>
+<tr><td align="left">PolyTopoBench</td><td align="right">16,820</td><td align="right">16,428</td></tr>
+<tr><td align="left">Synthetic S01–S05</td><td align="right">70,752</td><td align="right">89,184</td></tr>
+<tr><td align="left">TIGER</td><td align="right">6,070,428</td><td align="right">7,957,644</td></tr>
+</tbody>
+</table>
+
+**Maximum workspace**
+
+<table align="center" width="82%" border="1" frame="hsides" rules="rows">
+<thead><tr><th scope="col" align="left">Dataset</th><th scope="col" align="right">SPF maximum workspace (B)</th><th scope="col" align="right">DTF maximum workspace (B)</th></tr></thead>
+<tbody>
+<tr><td align="left">PolyTopoBench</td><td align="right">117,288</td><td align="right">149,560</td></tr>
+<tr><td align="left">Synthetic S01–S05</td><td align="right">2,261,000</td><td align="right">2,850,824</td></tr>
+<tr><td align="left">TIGER</td><td align="right">294,670,072</td><td align="right">384,135,824</td></tr>
+</tbody>
+</table>
+
+<p align="center"><sub>Workspace excludes input geometry and output rasters; it is not process RSS. DTF's maximum workspace is larger in all three dataset groups, and its median workspace is also larger on Synthetic and TIGER.</sub></p>
 
 ## Evaluation Protocol and Scope
 
