@@ -12,7 +12,8 @@
 
 pf_status pf_check_raster(const pf_raster *raster, size_t *pixel_bytes);
 
-/* 检查上下文、输出、工作区与 error 四块内存互不重叠，并校验宽高一致。 */pf_status pf_check_validated_raster(
+/* 检查上下文、输出、工作区与 error 四块内存互不重叠，并校验宽高一致。 */
+pf_status pf_check_validated_raster(
     const pf_validated_geometry *validated, const pf_raster *raster,
     void *workspace, size_t workspace_size, pf_error *error);
 

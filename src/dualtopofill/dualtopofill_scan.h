@@ -15,8 +15,10 @@ typedef struct dtf_event {
 /* H row heads, E edges, 2E events, 2E scratch, 2E counters, P depth states.
  * Parent indices survive validation; all other arrays may reuse validation storage. */
 static inline dtf_event event_make(size_t column,size_t edge_index,unsigned int flags) { return (dtf_event){column,(edge_index<<3)|flags}; }
-/* 从事件编码中取出边索引。 */static inline size_t event_index(dtf_event event) { return event.encoded>>3; }
-/* 从事件编码中取出低 3 位标志（PLUS/MINUS/POINT）。 */static inline unsigned int event_flags(dtf_event event) { return (unsigned int)(event.encoded&7u); }
+/* 从事件编码中取出边索引。 */
+static inline size_t event_index(dtf_event event) { return event.encoded>>3; }
+/* 从事件编码中取出低 3 位标志（PLUS/MINUS/POINT）。 */
+static inline unsigned int event_flags(dtf_event event) { return (unsigned int)(event.encoded&7u); }
 typedef struct dtf_edge_cache { size_t valid_until_row; uint64_t key; union { struct { int32_t start_x2, start_y2, delta_x, delta_y; }; double slope; }; } dtf_edge_cache;
 /* Dense heads only when H <= 2V, otherwise use an edge-linked schedule. */
 static inline bool dtf_dense_schedule(size_t height, size_t vertex_count) { return height/2u + height%2u <= vertex_count; }

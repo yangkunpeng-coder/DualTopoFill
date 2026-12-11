@@ -44,7 +44,8 @@ typedef struct pf_cost_stats
 } pf_cost_stats;
 
 #if POLYGON_FILL_ENABLE_COST_STATS
-/* 饱和累加：超出 uint64 可表示范围后不再增长，避免统计回绕。 */static inline void pf_cost_add(uint64_t *counter, uint64_t amount)
+/* 饱和累加：超出 uint64 可表示范围后不再增长，避免统计回绕。 */
+static inline void pf_cost_add(uint64_t *counter, uint64_t amount)
 {
     *counter = amount > UINT64_MAX - *counter ? UINT64_MAX : *counter + amount;
 }
