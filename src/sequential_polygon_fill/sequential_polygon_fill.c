@@ -22,6 +22,7 @@ static bool event_less(pf_scan_event left_event, pf_scan_event right_event, spf_
 }
 
 /* 原地堆排序，无递归、无隐式堆内存分配。相同 (x,polygon) 的顺序不影响结果。 */
+/* 事件堆的下沉操作；排序键为列号，相等时保持插入顺序。 */
 static void sift_down(pf_scan_event *events, size_t root, size_t count, spf_scan_workspace *workspace)
 {
     while (root < count / 2)
@@ -42,6 +43,7 @@ static void sift_down(pf_scan_event *events, size_t root, size_t count, spf_scan
     }
 }
 
+/* 事件堆排序：先建堆再逐个取出，得到按列稳定的顺序。 */
 static void sort_events(pf_scan_event *events, size_t count, spf_scan_workspace *workspace)
 {
     // 短事件表采用有固定上界的插入排序；长表仍采用 O(K log K) 堆排序。
@@ -85,6 +87,9 @@ static void write_span(spf_scan_workspace *workspace, pf_span_writer *writer, si
     }
 }
 
+/*
+ * 取本行活动边并生成事件：边链表按行推进，只有与新采样行相交的边才产生事件。
+ */
 static size_t collect_events(spf_scan_workspace *workspace, size_t *active_head, size_t row_index, size_t width)
 {
     size_t edge_index = workspace->row_heads[row_index];
@@ -154,6 +159,10 @@ static void sift_priority(const pf_polygon *polygons, spf_scan_workspace *worksp
     }
 }
 
+/*
+ * 按覆盖优先级对多边形排序：低优先级先写、高优先级后写，
+ * 后写者的标签覆盖先写者，这正是基线算法的语义。
+ */
 static void sort_priority(const pf_polygon *polygons, size_t polygon_count, spf_scan_workspace *workspace)
 {
     for (size_t polygon_index = 0; polygon_index < polygon_count; ++polygon_index)
@@ -173,6 +182,10 @@ static void sort_priority(const pf_polygon *polygons, size_t polygon_count, spf_
     }
 }
 
+/*
+ * 解析一行：排序事件、按奇偶确定覆盖区间，再按优先级顺序把标签写入，
+ * 后写的覆盖先写的。
+ */
 static void resolve_spf_row(spf_scan_workspace *workspace, pf_span_writer *writer,
                             size_t row_index, size_t event_count, uint32_t label)
 {
@@ -215,6 +228,9 @@ static void resolve_spf_row(spf_scan_workspace *workspace, pf_span_writer *write
     }
 }
 
+/*
+ * 顺序填充主循环：整张背景先清零，再逐行收集事件、按优先级写标签。
+ */
 void sequential_polygon_fill_execute(const pf_polygon *polygons, size_t polygon_count,
                      pf_span_writer *writer, spf_scan_workspace *workspace)
 {

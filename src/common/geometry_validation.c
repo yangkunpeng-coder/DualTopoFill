@@ -48,6 +48,10 @@ static double max_coord(double first, double second)
     return first > second ? first : second;
 }
 
+/*
+ * 判断点是否落在线段上（含两端）。只用于边界接触分类，
+ * 依赖的中点比较走精确路径，不做容差放宽。
+ */
 static bool point_on_segment(pf_point start_point, pf_point end_point, pf_point sample, pf_cost_stats *stats)
 {
     return sample.x >= min_coord(start_point.x, end_point.x) && sample.x <= max_coord(start_point.x, end_point.x) &&
@@ -62,6 +66,7 @@ static pf_bounding_box make_box(pf_point first, pf_point second, size_t item_ind
     return box;
 }
 
+/* 轴对齐包围盒相交判定；开区间比较，仅在边重叠时仍算相交。 */
 static bool pf_boxes_intersect(pf_bounding_box first, pf_bounding_box second)
 {
     return first.min_x <= second.max_x && second.min_x <= first.max_x &&
@@ -210,6 +215,12 @@ static bool is_simple_ring(const pf_polygon *polygon, pf_bounding_box *edges, pf
     return true;
 }
 
+/*
+ * 判断采样点相对某个环的位置（内部/外部/边界）。
+ *
+ * 采样点取两点中点，避免正好落在顶点上；调用者因此只需处理
+ * "严格内部"和"外部"两种布尔结论。环退化为零面积时由前置检查拦下。
+ */
 static point_location pf_locate_midpoint(const pf_polygon *polygon, pf_point first_sample, pf_point second_sample, pf_cost_stats *stats)
 {
     bool inside = false;
@@ -286,6 +297,10 @@ static unsigned boundary_flags(const pf_polygon *polygon, const pf_polygon *othe
     return flags;
 }
 
+/*
+ * 填写错误详情并原样返回状态码，便于调用点写成 return pf_set_error(...)。
+ * error 允许为 NULL，此时只返回状态。
+ */
 pf_status pf_set_error(pf_error *error, pf_error_code code, uint32_t polygon_id,
                             uint32_t related_polygon_id, size_t point_index, pf_status status)
 {
@@ -327,6 +342,12 @@ static size_t find_polygon_index(const pf_polygon_index *polygon_ids, size_t cou
     return lower < count && polygon_ids[lower].id == id ? polygon_ids[lower].item_index : PF_NO_POINT_INDEX;
 }
 
+/*
+ * 检测两个多边形边界是否相交或相切。
+ *
+ * 返回 true 表示存在真正的交叉（内部重叠的必要条件）；
+ * *touch 单独记录"只在边界接触"，后续要用来拒绝 HOLE 贴边。
+ */
 static bool pf_polygon_contacts(const pf_polygon *first, const pf_polygon *second, bool *touch, pf_cost_stats *stats)
 {
     *touch = false;
@@ -349,6 +370,11 @@ static bool pf_polygon_contacts(const pf_polygon *first, const pf_polygon *secon
     return false;
 }
 
+/*
+ * 边界存在接触时，用两侧各自的"边界点相对另一环的位置"标志汇总关系。
+ * 全在内部 -> 完全相同；一侧从未外出 -> 该侧被包含；
+ * 两侧都既有内部也有外部 -> 内部重叠。
+ */
 static polygon_relation_kind pf_classify_boundaries(const pf_polygon *first, const pf_polygon *second,
                                               pf_point *cuts, pf_cost_stats *stats)
 {
@@ -376,6 +402,10 @@ static polygon_relation_kind pf_classify_boundaries(const pf_polygon *first, con
 }
 
 
+/*
+ * 共同前置验证：逐个检查环的点数、坐标有限性、简单性、面积、类别与父声明，
+ * 同时建立排序后的 ID 索引、父索引和包围盒，之后的关系判定只做组合检查。
+ */
 static pf_status pf_validate_common(
     const pf_polygon *polygons,
     size_t polygon_count,
@@ -584,6 +614,12 @@ static pf_status pf_validate_common(
     return PF_STATUS_OK;
 }
 
+/*
+ * 判定两个多边形的几何关系。
+ *
+ * 先查边界是否交叉/相切；无接触时利用 Jordan 曲线性质（边界不相交则
+ * 每条环相对另一环的位置恒定），只需判断一个点即可确定包含关系。
+ */
 static polygon_relation_kind polygon_relation(const pf_polygon *first, const pf_polygon *second,
                                               pf_point *cuts, bool *touch, pf_cost_stats *stats)
 {
@@ -608,6 +644,13 @@ static polygon_relation_kind polygon_relation(const pf_polygon *first, const pf_
 }
 
 /* 几何关系策略独立于共同前置验证。 */
+/*
+ * 主验证入口：共同前置通过后，用包围盒做扫描线式的两两筛选，
+ * 只对可能相关的多边形对做精确关系判定。
+ *
+ * 直接父子关系必须严格包含，兄弟多边形内部必须互斥；由此可推出所有
+ * 间接关系，因此不需要再枚举祖先与孙子对。
+ */
 pf_status pf_validate_geometry_layout(
     const pf_polygon *polygons,
     size_t polygon_count,
@@ -702,6 +745,10 @@ pf_status pf_validate_geometry_layout(
     return PF_STATUS_OK;
 }
 
+/*
+ * 把内部状态映射成公共 API 的错误码并写入 error。
+ * 几何验证自己的失败已带具体 code，不走这里。
+ */
 pf_status pf_api_status(pf_status status, pf_error *error)
 {
     pf_error_code code;
@@ -716,6 +763,12 @@ pf_status pf_api_status(pf_status status, pf_error *error)
     return pf_set_error(error, code, PF_NO_POLYGON_ID, PF_NO_POLYGON_ID, PF_NO_POINT_INDEX, status);
 }
 
+/*
+ * 切分验证工作区：父索引和 ID 索引位于保留区（扫描阶段继续使用），
+ * 包围盒、边包围盒和交点缓冲只在验证阶段有效。
+ *
+ * prefix 允许上层先把一段内存留给别的用途（例如 TIGER 预处理）。
+ */
 pf_status pf_validation_layout_init(
     pf_validation_workspace *layout, void *memory, size_t capacity,
     size_t polygon_count, size_t vertices, size_t prefix,
@@ -783,6 +836,7 @@ pf_status pf_validation_layout_init(
     return PF_STATUS_OK;
 }
 
+/* 查询验证阶段所需工作区；大小按 P/E 计算，不读取顶点数据。 */
 pf_status pf_validation_workspace_size(
     size_t polygon_count, size_t vertices, size_t *size_bytes, size_t *alignment)
 {
@@ -802,11 +856,16 @@ pf_status pf_validation_workspace_size(
     return status;
 }
 
+/* 已验证上下文保留区的字节数，供重叠检查与生命周期管理使用。 */
 size_t pf_validated_geometry_storage_size(const pf_validated_geometry *validated)
 {
     return pf_context_is_valid(validated) ? validated->retained_bytes : 0u;
 }
 
+/*
+ * 公共验证入口：按 P/E 和栅格高度切分工作区后调用布局版本。
+ * 成功后上下文中的父索引可被两种算法直接复用。
+ */
 pf_status pf_validate_geometry(
     const pf_polygon *polygons, size_t polygon_count, size_t width, size_t height,
     void *memory, size_t capacity, const pf_validated_geometry **validated, pf_error *error)

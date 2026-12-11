@@ -27,6 +27,12 @@
 
 static void sort_columns(dtf_scan_workspace *workspace, size_t count);
 
+/*
+ * 扫描前预处理：构建边表与行头，并为每条边结算快路径缓存。
+ *
+ * 无行头模式（H > 2E）下把同列事件按插入顺序串成链表，返回首个待处理
+ * 索引；有行头模式直接返回 PF_NO_INDEX，由行头驱动逐行取边。
+ */
 static size_t prepare_scan(const pf_polygon *polygons, size_t polygon_count, size_t image_height, dtf_scan_workspace *workspace)
 {
     if (workspace->row_heads) memset(workspace->row_heads, 0xff, image_height * sizeof(size_t));
@@ -76,6 +82,7 @@ static size_t prepare_scan(const pf_polygon *polygons, size_t polygon_count, siz
     return pending;
 }
 
+/* 事件按列比较，只用于短表的插入排序；相等列保持插入顺序。 */
 static bool event_less(dtf_event left_event, dtf_event right_event, dtf_scan_workspace *workspace)
 {
     PF_COST_ADD(workspace, sort_comparisons, 1);
@@ -245,6 +252,10 @@ static uint32_t winner_label(const pf_polygon *polygons, dtf_scan_workspace *wor
            polygons[winner].class_id : 0;
 }
 
+/*
+ * 写出一段同标签的连续像素，并累计跨度数与逻辑像素写入数。
+ * 空区间直接跳过，保证"每个逻辑像素恰好写一次"的统计口径。
+ */
 static void write_span(dtf_scan_workspace *workspace, pf_span_writer *writer, size_t row,
                        size_t begin, size_t end, uint32_t label)
 {
@@ -273,6 +284,13 @@ static void transition(dtf_scan_workspace *workspace, pf_span_writer *writer, si
     *label = next;
 }
 
+/*
+ * 通用行解析：把同列事件分组解码。
+ *
+ * plus/minus 两条异或链分别表示"闭区域"和"扰动后区域"的覆盖计数，
+ * 二者相等处即外部；边界命中列在写完后额外补一个像素的候选标签。
+ * 返回本行实际写出的跨度数，供行模板复用判断。
+ */
 static size_t resolve_row(const pf_polygon *polygons, dtf_scan_workspace *workspace,
                           pf_span_writer *writer, size_t row, size_t count,
                           bool cache, uint32_t *tail)
@@ -312,6 +330,10 @@ static size_t resolve_row(const pf_polygon *polygons, dtf_scan_workspace *worksp
     return spans;
 }
 
+/*
+ * 单一类别快速路径：所有 PAINT 环同类别且没有 HOLE 时，
+ * 覆盖计数退化为奇偶翻转，不需要维护候选多边形。
+ */
 static size_t resolve_uniform(dtf_scan_workspace *workspace, pf_span_writer *writer, size_t row,
                             size_t count, bool cache, uint32_t *tail, uint32_t uniform)
 {
@@ -377,6 +399,10 @@ static size_t resolve_interior(const pf_polygon *polygons,dtf_scan_workspace *wo
     }
     write_span(workspace,writer,row,begin,width,label);if(cache && begin<width) ++spans;*tail=label;return spans;
 }
+/*
+ * 行模板复用：上一行的事件集合与输出完全相同，直接复制像素与审计计数，
+ * 跳过事件解码。
+ */
 static void replay_row(dtf_scan_workspace *workspace, pf_span_writer *writer, size_t row,
                        size_t count, uint32_t tail)
 {
@@ -468,6 +494,9 @@ static size_t collect_events(dtf_scan_workspace *workspace, size_t *head, size_t
 
 /* Logical rows remain independently accounted for and audited. Contiguous
  * unpadded background bands can be committed by a single library fill. */
+/*
+ * 整段无事件的行区间一次性填背景：整段逻辑像素写入，按行累计跨度与写入数。
+ */
 static void zero_band(dtf_scan_workspace *workspace, pf_span_writer *writer, size_t begin, size_t end)
 {
     pf_write_background_band(writer,begin,end);
@@ -476,6 +505,13 @@ static void zero_band(dtf_scan_workspace *workspace, pf_span_writer *writer, siz
     PF_COST_ADD(workspace,scan_rows,end-begin);
 }
 
+/*
+ * 扫描主循环：逐行取活动边、收集事件、按行内事件特征选择解析路径，
+ * 最后写出一整行。
+ *
+ * 行内事件全为端点（标志位等于 3）且无奇偶歧义时走 resolve_interior，
+ * 全同类别走 resolve_uniform，否则走通用 resolve_row。
+ */
 void dtf_scan_execute(const pf_polygon *polygons, size_t polygon_count,
                       pf_span_writer *writer, dtf_scan_workspace *workspace)
 {
