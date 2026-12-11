@@ -6,9 +6,10 @@ bool pf_ranges_overlap(pf_memory_range first, pf_memory_range second)
     {
         return false;
     }
-    const uintptr_t a = (uintptr_t)first.base;
-    const uintptr_t b = (uintptr_t)second.base;
-    return a <= b ? b - a < first.bytes : a - b < second.bytes;
+    const uintptr_t first_address = (uintptr_t)first.base;
+    const uintptr_t second_address = (uintptr_t)second.base;
+    return first_address <= second_address ? second_address - first_address < first.bytes
+                                           : first_address - second_address < second.bytes;
 }
 
 bool pf_input_overlaps(const pf_polygon *polygons, size_t polygon_count,

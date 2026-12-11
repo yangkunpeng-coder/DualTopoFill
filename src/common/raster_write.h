@@ -186,20 +186,20 @@ static inline void pf_write_background_band(pf_span_writer *writer, size_t begin
  * the source is read-only and cannot overlap the destination. */
 static inline void pf_copy_final_row(pf_span_writer *writer,size_t row)
 {
-    const pf_raster *r=writer->raster;
+    const pf_raster *raster=writer->raster;
 #if POLYGON_FILL_ENABLE_WRITE_AUDIT
-    if(row==0 || row>=r->height) {writer->invalid_span=true;return;}
+    if(row==0 || row>=raster->height) {writer->invalid_span=true;return;}
     if(writer->require_order) {
         if(writer->next_row!=row||writer->next_column!=0)writer->invalid_span=true;
         writer->next_row=row+1u;writer->next_column=0;
     }
-    for(size_t j=0;j<r->width;++j) {
-        unsigned char *dst=&writer->counts[row*r->width+j];
-        if(writer->counts[(row-1u)*r->width+j]!=1)writer->invalid_span=true;
+    for(size_t column=0;column<raster->width;++column) {
+        unsigned char *dst=&writer->counts[row*raster->width+column];
+        if(writer->counts[(row-1u)*raster->width+column]!=1)writer->invalid_span=true;
         if(*dst<2)++*dst;
     }
 #endif
-    memcpy(r->pixels+row*r->stride_pixels,r->pixels+(row-1u)*r->stride_pixels,r->width*sizeof(uint32_t));
+    memcpy(raster->pixels+row*raster->stride_pixels,raster->pixels+(row-1u)*raster->stride_pixels,raster->width*sizeof(uint32_t));
 }
 
 #endif
