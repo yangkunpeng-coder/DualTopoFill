@@ -41,21 +41,21 @@ static size_t prepare_scan(const pf_polygon *polygons, size_t polygon_count, siz
     }
     const bool nearest = fegetround() == FE_TONEAREST;
     for (size_t i = 0; i < edge_count; ++i) {
-        dtf_edge_cache *c = &workspace->edge_cache[i];
-        const pf_scan_edge *e = &workspace->edges[i];
-        c->until = 0;
-        const double ax = 2.0 * e->lower_point.x, ay = 2.0 * e->lower_point.y;
-        const double bx = 2.0 * e->upper_point.x, by = 2.0 * e->upper_point.y;
-        c->key = 0;
-        if (ax <= 2097152.0 && ay <= 2097152.0 && bx <= 2097152.0 && by <= 2097152.0 && by > ay &&
-            ax == (double)(int64_t)ax && ay == (double)(int64_t)ay &&
-            bx == (double)(int64_t)bx && by == (double)(int64_t)by) {
-            c->ax = (int32_t)ax; c->ay = (int32_t)ay;
-            c->dx = (int32_t)bx - c->ax; c->dy = (int32_t)by - c->ay;
-            c->key = 1;
-        } else if (nearest && e->lower_point.x != e->upper_point.x && e->upper_point.y-e->lower_point.y >= DBL_MIN) {
-            c->slope = (e->upper_point.x-e->lower_point.x)/(e->upper_point.y-e->lower_point.y);
-            c->key = (isfinite(c->slope) && fabs(c->slope) >= DBL_MIN) ? 2u : 0u;
+        dtf_edge_cache *cache = &workspace->edge_cache[i];
+        const pf_scan_edge *edge = &workspace->edges[i];
+        cache->valid_until_row = 0;
+        const double lower_x2 = 2.0 * edge->lower_point.x, lower_y2 = 2.0 * edge->lower_point.y;
+        const double upper_x2 = 2.0 * edge->upper_point.x, upper_y2 = 2.0 * edge->upper_point.y;
+        cache->key = 0;
+        if (lower_x2 <= 2097152.0 && lower_y2 <= 2097152.0 && upper_x2 <= 2097152.0 && upper_y2 <= 2097152.0 && upper_y2 > lower_y2 &&
+            lower_x2 == (double)(int64_t)lower_x2 && lower_y2 == (double)(int64_t)lower_y2 &&
+            upper_x2 == (double)(int64_t)upper_x2 && upper_y2 == (double)(int64_t)upper_y2) {
+            cache->start_x2 = (int32_t)lower_x2; cache->start_y2 = (int32_t)lower_y2;
+            cache->delta_x = (int32_t)upper_x2 - cache->start_x2; cache->delta_y = (int32_t)upper_y2 - cache->start_y2;
+            cache->key = 1;
+        } else if (nearest && edge->lower_point.x != edge->upper_point.x && edge->upper_point.y-edge->lower_point.y >= DBL_MIN) {
+            cache->slope = (edge->upper_point.x-edge->lower_point.x)/(edge->upper_point.y-edge->lower_point.y);
+            cache->key = (isfinite(cache->slope) && fabs(cache->slope) >= DBL_MIN) ? 2u : 0u;
         }
     }
     return pending;
@@ -156,46 +156,47 @@ static void sort_columns(dtf_scan_workspace *workspace, size_t count)
 
 /* Binary64 estimate accepted only when its conservative absolute error interval
  * is strictly between adjacent centers. Nonnegative validated coordinates,
- * y in edge range, round-to-nearest binary64 and no contraction. 32 eps W
+ * sample_y in edge range, round-to-nearest binary64 and no contraction. 32 eps W
  * covers subtraction, division, multiplication, addition (including absolute
  * subnormal errors). Ambiguous estimates go to the unchanged exact kernel. */
-static size_t fast_key(const pf_scan_edge *edge, size_t width, double y,
-                       bool *hit, pf_cost_stats *stats, const dtf_edge_cache *c)
+static size_t fast_key(const pf_scan_edge *edge, size_t width, double sample_y,
+                       bool *hit, pf_cost_stats *stats, const dtf_edge_cache *cache)
 {
-    if ((c->key&2u) && width <= (size_t)1073741824u)
+    if ((cache->key&2u) && width <= (size_t)1073741824u)
     {
-        const double x = edge->lower_point.x + (y - edge->lower_point.y) * c->slope;
-        if (x >= 0.0 && x <= (double)width)
+        const double crossing_x = edge->lower_point.x + (sample_y - edge->lower_point.y) * cache->slope;
+        if (crossing_x >= 0.0 && crossing_x <= (double)width)
         {
-            const size_t q = pf_center_bound(x, false);
+            const size_t column = pf_center_bound(crossing_x, false);
             const double err = 32.0 * DBL_EPSILON * (double)width;
-            if ((q == 0 || x - ((double)q - 0.5) > err) &&
-                (q == width || ((double)q + 0.5) - x > err))
+            if ((column == 0 || crossing_x - ((double)column - 0.5) > err) &&
+                (column == width || ((double)column + 0.5) - crossing_x > err))
             {
                 *hit = false;
                 PF_STATS_ADD(stats, crossing_searches, 1);
-                return q;
+                return column;
             }
         }
     }
-    return pf_crossing_key(edge, width, y, hit, stats);
+    return pf_crossing_key(edge, width, sample_y, hit, stats);
 }
 
 /* Doubled coordinates <= 2^21: exact products and sums fit in int64_t.
- * x*2 = numerator/dy; first center at or right of crossing is ceil((numerator-dy)/(2dy)). */
-static size_t grid_key(const dtf_edge_cache *c, size_t width, size_t row, bool *hit)
+ * crossing_x*2 = numerator/delta_y; first center at or right of the crossing is
+ * ceil((numerator-delta_y)/(2*delta_y)). */
+static size_t grid_key(const dtf_edge_cache *cache, size_t width, size_t row, bool *hit)
 {
-    const int64_t den = 2*c->dy;
-    const int64_t num = (int64_t)c->ax*c->dy + ((int64_t)(2u*row+1u)-c->ay)*c->dx - c->dy;
-    if (num < 0) { *hit = false; return 0; }
-    const int64_t top = num+den-1;
-    const size_t q = top <= UINT32_MAX ? (size_t)((uint32_t)top/(uint32_t)den) : (size_t)(top/den);
-    *hit = q < width && num == (int64_t)q*den;
-    return q;
+    const int64_t denominator = 2*cache->delta_y;
+    const int64_t numerator = (int64_t)cache->start_x2*cache->delta_y + ((int64_t)(2u*row+1u)-cache->start_y2)*cache->delta_x - cache->delta_y;
+    if (numerator < 0) { *hit = false; return 0; }
+    const int64_t ceil_numerator = numerator+denominator-1;
+    const size_t column = ceil_numerator <= UINT32_MAX ? (size_t)((uint32_t)ceil_numerator/(uint32_t)denominator) : (size_t)(ceil_numerator/denominator);
+    *hit = column < width && numerator == (int64_t)column*denominator;
+    return column;
 }
 
 /* Exact keys and center hits use the common binary64 predicates. */
-static size_t append_events(const pf_scan_edge *edge, double y, size_t width,
+static size_t append_events(const pf_scan_edge *edge, double sample_y, size_t width,
                             dtf_event *events, size_t count, pf_cost_stats *stats, const dtf_edge_cache *cached, size_t row)
 {
     if (edge->lower_point.y == edge->upper_point.y)
@@ -203,127 +204,127 @@ static size_t append_events(const pf_scan_edge *edge, double y, size_t width,
         const double xs[2] = {edge->lower_point.x, edge->upper_point.x};
         for (size_t j = 0; j < 2; ++j)
         {
-            const size_t q = pf_center_bound(xs[j], false);
-            if (q < width && pf_center_bound(xs[j], true) != q)
-                events[count++] = event_make(q,edge->polygon_index,DTF_POINT);
+            const size_t column = pf_center_bound(xs[j], false);
+            if (column < width && pf_center_bound(xs[j], true) != column)
+                events[count++] = event_make(column,edge->polygon_index,DTF_POINT);
         }
         return count;
     }
     bool hit;
-    const size_t q = (cached->key&1u) ? grid_key(cached, width, row, &hit) : fast_key(edge, width, y, &hit, stats, cached);
-    unsigned int flags = (y < edge->upper_point.y ? DTF_PLUS : 0u) |
-                         (y > edge->lower_point.y ? DTF_MINUS : 0u) |
+    const size_t column = (cached->key&1u) ? grid_key(cached, width, row, &hit) : fast_key(edge, width, sample_y, &hit, stats, cached);
+    unsigned int flags = (sample_y < edge->upper_point.y ? DTF_PLUS : 0u) |
+                         (sample_y > edge->lower_point.y ? DTF_MINUS : 0u) |
                          (hit ? DTF_POINT : 0u);
-    events[count++] = event_make(q,edge->polygon_index,flags);
+    events[count++] = event_make(column,edge->polygon_index,flags);
     return count;
 }
 
-static uint32_t winner_label(const pf_polygon *polygons, dtf_scan_workspace *ws,
+static uint32_t winner_label(const pf_polygon *polygons, dtf_scan_workspace *workspace,
                              size_t plus, size_t minus, size_t point)
 {
     /* Zero encoding decodes to SIZE_MAX by unsigned subtraction. Only decode
      * complete event groups, never intermediate XOR values. */
-    size_t winner = plus == minus ? plus - 1u : pf_choose_winner(polygons, ws->states, plus - 1u, minus - 1u);
-    if (point != PF_NO_INDEX) winner = pf_choose_winner(polygons, ws->states, winner, point);
+    size_t winner = plus == minus ? plus - 1u : pf_choose_winner(polygons, workspace->states, plus - 1u, minus - 1u);
+    if (point != PF_NO_INDEX) winner = pf_choose_winner(polygons, workspace->states, winner, point);
     return winner != PF_NO_INDEX && polygons[winner].operation == PF_OPERATION_PAINT ?
            polygons[winner].class_id : 0;
 }
 
-static void write_span(dtf_scan_workspace *ws, pf_span_writer *writer, size_t row,
+static void write_span(dtf_scan_workspace *workspace, pf_span_writer *writer, size_t row,
                        size_t begin, size_t end, uint32_t label)
 {
     if (begin < end)
     {
-        PF_COST_ADD(ws, spans, 1);
-        PF_COST_ADD(ws, pixel_writes, end - begin);
+        PF_COST_ADD(workspace, spans, 1);
+        PF_COST_ADD(workspace, pixel_writes, end - begin);
         pf_write_span(writer, row, begin, end, label);
     }
 }
 
 /* Flush a run only at label changes. For stable rows the scratch array holds
  * at most two transitions per nonhorizontal active edge, plus a separate tail. */
-static void transition(dtf_scan_workspace *ws, pf_span_writer *writer, size_t row,
-                       size_t q, uint32_t next, size_t *begin, uint32_t *label,
+static void transition(dtf_scan_workspace *workspace, pf_span_writer *writer, size_t row,
+                       size_t column, uint32_t next, size_t *begin, uint32_t *label,
                        bool cache, size_t *span_count)
 {
     if (next == *label) return;
-    if (*begin < q)
+    if (*begin < column)
     {
-        write_span(ws, writer, row, *begin, q, *label);
+        write_span(workspace, writer, row, *begin, column, *label);
         if (cache)
             ++*span_count;
     }
-    *begin = q;
+    *begin = column;
     *label = next;
 }
 
-static size_t resolve_row(const pf_polygon *polygons, dtf_scan_workspace *ws,
+static size_t resolve_row(const pf_polygon *polygons, dtf_scan_workspace *workspace,
                           pf_span_writer *writer, size_t row, size_t count,
                           bool cache, uint32_t *tail)
 {
-    sort_columns(ws, count);
+    sort_columns(workspace, count);
     size_t plus = 0, minus = 0, begin = 0, spans = 0;
     uint32_t label = 0;
     const size_t width = writer->raster->width;
     for (size_t j = 0; j < count; )
     {
-        const size_t q = ws->events[j].column;
+        const size_t column = workspace->events[j].column;
         size_t point = PF_NO_INDEX;
         do
         {
-            const dtf_event event = ws->events[j++];
+            const dtf_event event = workspace->events[j++];
             const size_t i = event_index(event);
-            const size_t delta = ws->states[i].boundary_count;
+            const size_t delta = workspace->states[i].boundary_count;
             if (event_flags(event) & DTF_PLUS) plus ^= delta;
             if (event_flags(event) & DTF_MINUS) minus ^= delta;
             if (event_flags(event) & DTF_POINT)
             {
-                point = pf_choose_winner(polygons, ws->states, point, i);
-                PF_COST_ADD(ws, candidate_updates, 1);
+                point = pf_choose_winner(polygons, workspace->states, point, i);
+                PF_COST_ADD(workspace, candidate_updates, 1);
             }
-        } while (j < count && ws->events[j].column == q);
-        PF_COST_ADD(ws, event_groups, 1);
-        if (q == width) break; /* sentinel is processed but never decoded */
-        const uint32_t inside = winner_label(polygons, ws, plus, minus, PF_NO_INDEX);
-        const uint32_t at_point = point == PF_NO_INDEX ? inside : winner_label(polygons, ws, plus, minus, point);
-        transition(ws, writer, row, q, at_point, &begin, &label, cache, &spans);
+        } while (j < count && workspace->events[j].column == column);
+        PF_COST_ADD(workspace, event_groups, 1);
+        if (column == width) break; /* sentinel is processed but never decoded */
+        const uint32_t inside = winner_label(polygons, workspace, plus, minus, PF_NO_INDEX);
+        const uint32_t at_point = point == PF_NO_INDEX ? inside : winner_label(polygons, workspace, plus, minus, point);
+        transition(workspace, writer, row, column, at_point, &begin, &label, cache, &spans);
         if (point != PF_NO_INDEX)
-            transition(ws, writer, row, q + 1u, inside, &begin, &label, cache, &spans);
+            transition(workspace, writer, row, column + 1u, inside, &begin, &label, cache, &spans);
     }
-    write_span(ws, writer, row, begin, width, label);
+    write_span(workspace, writer, row, begin, width, label);
     if(cache && begin<width) ++spans;
     *tail = label;
     return spans;
 }
 
-static size_t resolve_uniform(dtf_scan_workspace *ws, pf_span_writer *writer, size_t row,
+static size_t resolve_uniform(dtf_scan_workspace *workspace, pf_span_writer *writer, size_t row,
                             size_t count, bool cache, uint32_t *tail, uint32_t uniform)
 {
-    sort_columns(ws, count);
+    sort_columns(workspace, count);
     unsigned int state=0;
     size_t begin=0, spans=0;
     uint32_t label=0;
     const size_t width=writer->raster->width;
     for (size_t j=0; j<count; ) {
-        const size_t q=ws->events[j].column;
-        unsigned int flags=event_flags(ws->events[j++]);
+        const size_t column=workspace->events[j].column;
+        unsigned int flags=event_flags(workspace->events[j++]);
         unsigned int flip=flags&3u;
         bool point=(flags&DTF_POINT)!=0;
-        if(point) PF_COST_ADD(ws,candidate_updates,1);
-        while (j<count && ws->events[j].column==q) {
-            flags=event_flags(ws->events[j++]);
+        if(point) PF_COST_ADD(workspace,candidate_updates,1);
+        while (j<count && workspace->events[j].column==column) {
+            flags=event_flags(workspace->events[j++]);
             flip ^= flags&3u;
-            if(flags&DTF_POINT) { point=true; PF_COST_ADD(ws,candidate_updates,1); }
+            if(flags&DTF_POINT) { point=true; PF_COST_ADD(workspace,candidate_updates,1); }
         }
         state ^= flip;
-        PF_COST_ADD(ws,event_groups,1);
-        if(q==width) break;
+        PF_COST_ADD(workspace,event_groups,1);
+        if(column==width) break;
         const uint32_t inside=state ? uniform : 0;
         const uint32_t at_point=point ? uniform : inside;
-        transition(ws,writer,row,q,at_point,&begin,&label,cache,&spans);
-        if(point) transition(ws,writer,row,q+1u,inside,&begin,&label,cache,&spans);
+        transition(workspace,writer,row,column,at_point,&begin,&label,cache,&spans);
+        if(point) transition(workspace,writer,row,column+1u,inside,&begin,&label,cache,&spans);
     }
-    write_span(ws,writer,row,begin,width,label);
+    write_span(workspace,writer,row,begin,width,label);
     if(cache && begin<width) ++spans;
     *tail=label;
     return spans;
@@ -331,174 +332,174 @@ static size_t resolve_uniform(dtf_scan_workspace *ws, pf_span_writer *writer, si
 
 /* When there are no endpoint or center-hit events, the two perturbed
  * states coincide. Resolve a complete equal-column group with one XOR. */
-static size_t resolve_interior(const pf_polygon *polygons,dtf_scan_workspace *ws,
+static size_t resolve_interior(const pf_polygon *polygons,dtf_scan_workspace *workspace,
                                pf_span_writer *writer,size_t row,size_t count,bool cache,
                                uint32_t *tail,uint32_t uniform)
 {
     const size_t width=writer->raster->width;
     size_t begin=0,spans=0;uint32_t label=0;
     if(count==2u && uniform) {
-        size_t a=ws->events[0].column,b=ws->events[1].column;
-        if(a>b){size_t t=a;a=b;b=t;}
-        PF_COST_ADD(ws,event_groups,a==b?1u:2u);
-        if(a<b){transition(ws,writer,row,a,uniform,&begin,&label,cache,&spans);
-                transition(ws,writer,row,b,0,&begin,&label,cache,&spans);}
+        size_t first_column=workspace->events[0].column, second_column=workspace->events[1].column;
+        if(first_column>second_column){size_t swap_column=first_column;first_column=second_column;second_column=swap_column;}
+        PF_COST_ADD(workspace,event_groups,first_column==second_column?1u:2u);
+        if(first_column<second_column){transition(workspace,writer,row,first_column,uniform,&begin,&label,cache,&spans);
+                transition(workspace,writer,row,second_column,0,&begin,&label,cache,&spans);}
     } else {
-        sort_columns(ws,count);size_t state=0;
+        sort_columns(workspace,count);size_t state=0;
         for(size_t j=0;j<count;) {
-            const size_t q=ws->events[j].column;
+            const size_t column=workspace->events[j].column;
             if(uniform) {
-                size_t first=j++;while(j<count&&ws->events[j].column==q)++j;
+                size_t first=j++;while(j<count&&workspace->events[j].column==column)++j;
                 state^=(j-first)&1u;
             } else {
-                do{state^=ws->states[event_index(ws->events[j++])].boundary_count;}while(j<count&&ws->events[j].column==q);
+                do{state^=workspace->states[event_index(workspace->events[j++])].boundary_count;}while(j<count&&workspace->events[j].column==column);
             }
-            PF_COST_ADD(ws,event_groups,1);
-            if(q==width)break;
-            const uint32_t next=uniform?(state?uniform:0):winner_label(polygons,ws,state,state,PF_NO_INDEX);
-            transition(ws,writer,row,q,next,&begin,&label,cache,&spans);
+            PF_COST_ADD(workspace,event_groups,1);
+            if(column==width)break;
+            const uint32_t next=uniform?(state?uniform:0):winner_label(polygons,workspace,state,state,PF_NO_INDEX);
+            transition(workspace,writer,row,column,next,&begin,&label,cache,&spans);
         }
     }
-    write_span(ws,writer,row,begin,width,label);if(cache && begin<width) ++spans;*tail=label;return spans;
+    write_span(workspace,writer,row,begin,width,label);if(cache && begin<width) ++spans;*tail=label;return spans;
 }
-static void replay_row(dtf_scan_workspace *ws, pf_span_writer *writer, size_t row,
+static void replay_row(dtf_scan_workspace *workspace, pf_span_writer *writer, size_t row,
                        size_t count, uint32_t tail)
 {
     pf_copy_final_row(writer,row);
-    PF_COST_ADD(ws,scan_rows,1);
-    PF_COST_ADD(ws,pixel_writes,writer->raster->width);
-    PF_COST_ADD(ws,spans,count);
+    PF_COST_ADD(workspace,scan_rows,1);
+    PF_COST_ADD(workspace,pixel_writes,writer->raster->width);
+    PF_COST_ADD(workspace,spans,count);
     (void)tail;(void)count;
 
 }
 
-static size_t collect_events(dtf_scan_workspace *ws, size_t *head, size_t row, size_t width, size_t height, size_t *cache_end, size_t first, size_t *pending, size_t *next_row)
+static size_t collect_events(dtf_scan_workspace *workspace, size_t *head, size_t row, size_t width, size_t height, size_t *cache_end, size_t first, size_t *pending, size_t *next_row)
 {
     size_t i = first;
     while (i != PF_NO_INDEX)
     {
-        const size_t next = ws->edges[i].next;
-        ws->edges[i].next = *head;
+        const size_t next = workspace->edges[i].next;
+        workspace->edges[i].next = *head;
         *head = i;
         i = next;
-        if (!ws->row_heads && (i==PF_NO_INDEX || pf_center_bound(ws->edges[i].lower_point.y,false)!=row)) break;
+        if (!workspace->row_heads && (i==PF_NO_INDEX || pf_center_bound(workspace->edges[i].lower_point.y,false)!=row)) break;
     }
-    if (!ws->row_heads && first!=PF_NO_INDEX) {
+    if (!workspace->row_heads && first!=PF_NO_INDEX) {
         *pending=i;
-        *next_row=i==PF_NO_INDEX?height:pf_center_bound(ws->edges[i].lower_point.y,false);
+        *next_row=i==PF_NO_INDEX?height:pf_center_bound(workspace->edges[i].lower_point.y,false);
     }
     size_t count = 0;
     *cache_end = height;
 #if POLYGON_FILL_ENABLE_COST_STATS
     uint64_t active = 0;
 #endif
-    const double y = (double)row + 0.5;
+    const double sample_y = (double)row + 0.5;
     size_t *link = head;
     while (*link != PF_NO_INDEX)
     {
-        pf_scan_edge *edge = &ws->edges[*link];
+        pf_scan_edge *edge = &workspace->edges[*link];
         if (edge->end_row <= row) *link = edge->next;
         else
         {
 #if POLYGON_FILL_ENABLE_COST_STATS
             ++active;
 #endif
-            dtf_edge_cache *cached = &ws->edge_cache[*link];
-            if (row < cached->until) {
-                ws->events[count++] = event_make((size_t)(cached->key>>3),edge->polygon_index,3u|((unsigned int)cached->key&4u));
+            dtf_edge_cache *cached = &workspace->edge_cache[*link];
+            if (row < cached->valid_until_row) {
+                workspace->events[count++] = event_make((size_t)(cached->key>>3),edge->polygon_index,3u|((unsigned int)cached->key&4u));
             } else {
                 const size_t old_count = count;
-                count = append_events(edge, y, width, ws->events, count, PF_SCAN_STATS(ws), cached, row);
-                cached->until = row + 1u;
-                if (edge->lower_point.y != edge->upper_point.y && y > edge->lower_point.y &&
-                    y < edge->upper_point.y) {
+                count = append_events(edge, sample_y, width, workspace->events, count, PF_SCAN_STATS(workspace), cached, row);
+                cached->valid_until_row = row + 1u;
+                if (edge->lower_point.y != edge->upper_point.y && sample_y > edge->lower_point.y &&
+                    sample_y < edge->upper_point.y) {
                     const size_t stop = pf_center_bound(edge->upper_point.y, false);
-                    const dtf_event event = ws->events[old_count];
+                    const dtf_event event = workspace->events[old_count];
                     if (edge->lower_point.x == edge->upper_point.x) {
-                        cached->until = stop;
+                        cached->valid_until_row = stop;
                     } else if (!(event_flags(event) & DTF_POINT) && stop>row+1u && (cached->key&1u) &&
-                               4*llabs(cached->dx)<cached->dy) {
-                        const int64_t den=2*cached->dy;
-                        const int64_t num=(int64_t)cached->ax*cached->dy+((int64_t)(2u*row+1u)-cached->ay)*cached->dx-cached->dy;
-                        const int64_t q=(int64_t)event.column;
-                        const int64_t step=2*llabs(cached->dx);
-                        const int64_t dist=cached->dx>0?q*den-num:num-(q-1)*den;
-                        if(cached->dx<0 && q==0)cached->until=stop;
+                               4*llabs(cached->delta_x)<cached->delta_y) {
+                        const int64_t denominator=2*cached->delta_y;
+                        const int64_t numerator=(int64_t)cached->start_x2*cached->delta_y+((int64_t)(2u*row+1u)-cached->start_y2)*cached->delta_x-cached->delta_y;
+                        const int64_t column=(int64_t)event.column;
+                        const int64_t step=2*llabs(cached->delta_x);
+                        const int64_t dist=cached->delta_x>0?column*denominator-numerator:numerator-(column-1)*denominator;
+                        if(cached->delta_x<0 && column==0)cached->valid_until_row=stop;
                         else if(step>0&&dist>step) {
                             const size_t len=(size_t)((dist+step-1)/step);
-                            cached->until=len<stop-row?row+len:stop;
+                            cached->valid_until_row=len<stop-row?row+len:stop;
                         }
                     } else if (!(event_flags(event) & DTF_POINT) && stop > row + 3u &&
                                4.0 * fabs(edge->upper_point.x-edge->lower_point.x) < edge->upper_point.y-edge->lower_point.y) {
                         size_t last = row + 7u;
                         if (last >= stop) last = stop - 1u;
                         bool hit;
-                        size_t q = (cached->key&1u) ? grid_key(cached, width, last, &hit) : fast_key(edge, width, (double)last + 0.5, &hit, PF_SCAN_STATS(ws), cached);
-                        if (!hit && q == event.column) cached->until = last + 1u;
+                        size_t column = (cached->key&1u) ? grid_key(cached, width, last, &hit) : fast_key(edge, width, (double)last + 0.5, &hit, PF_SCAN_STATS(workspace), cached);
+                        if (!hit && column == event.column) cached->valid_until_row = last + 1u;
                     }
                     cached->key = (cached->key&3u) | ((uint64_t)event.column<<3) | (event_flags(event)&4u);
                 }
             }
-            if (cached->until < *cache_end) *cache_end = cached->until;
+            if (cached->valid_until_row < *cache_end) *cache_end = cached->valid_until_row;
             link = &edge->next;
         }
     }
-    PF_COST_ADD(ws, active_edges, active);
-    PF_COST_MAX(ws, peak_active_edges, active);
-    PF_COST_ADD(ws, events, count);
-    PF_COST_ADD(ws, scan_rows, 1);
+    PF_COST_ADD(workspace, active_edges, active);
+    PF_COST_MAX(workspace, peak_active_edges, active);
+    PF_COST_ADD(workspace, events, count);
+    PF_COST_ADD(workspace, scan_rows, 1);
     return count;
 }
 
 /* Logical rows remain independently accounted for and audited. Contiguous
  * unpadded background bands can be committed by a single library fill. */
-static void zero_band(dtf_scan_workspace *ws, pf_span_writer *writer, size_t begin, size_t end)
+static void zero_band(dtf_scan_workspace *workspace, pf_span_writer *writer, size_t begin, size_t end)
 {
     pf_write_background_band(writer,begin,end);
-    PF_COST_ADD(ws,spans,end-begin);
-    PF_COST_ADD(ws,pixel_writes,(end-begin)*writer->raster->width);
-    PF_COST_ADD(ws,scan_rows,end-begin);
+    PF_COST_ADD(workspace,spans,end-begin);
+    PF_COST_ADD(workspace,pixel_writes,(end-begin)*writer->raster->width);
+    PF_COST_ADD(workspace,scan_rows,end-begin);
 }
 
 void dtf_scan_execute(const pf_polygon *polygons, size_t polygon_count,
-                      pf_span_writer *writer, dtf_scan_workspace *ws)
+                      pf_span_writer *writer, dtf_scan_workspace *workspace)
 {
     const size_t height = writer->raster->height;
     const size_t width = writer->raster->width;
     if (polygon_count == 0) {
-        zero_band(ws,writer,0,height);
+        zero_band(workspace,writer,0,height);
         return;
     }
     uint32_t uniform = polygons[0].class_id;
     for (size_t i=0; i<polygon_count; ++i) {
-        if (ws->parent_indices[i] != PF_NO_INDEX || polygons[i].class_id != uniform ||
+        if (workspace->parent_indices[i] != PF_NO_INDEX || polygons[i].class_id != uniform ||
             polygons[i].operation != PF_OPERATION_PAINT) { uniform=0; break; }
     }
-    size_t pending=prepare_scan(polygons, polygon_count, height, ws);
-    size_t next_row=pending==PF_NO_INDEX?height:pf_center_bound(ws->edges[pending].lower_point.y,false);
+    size_t pending=prepare_scan(polygons, polygon_count, height, workspace);
+    size_t next_row=pending==PF_NO_INDEX?height:pf_center_bound(workspace->edges[pending].lower_point.y,false);
     size_t head = PF_NO_INDEX, cache_end = 0, spans = 0;
     uint32_t tail = 0;
     for (size_t row = 0; row < height; ++row)
     {
-        const size_t first=ws->row_heads?ws->row_heads[row]:(row==next_row?pending:PF_NO_INDEX);
+        const size_t first=workspace->row_heads?workspace->row_heads[row]:(row==next_row?pending:PF_NO_INDEX);
         if (head==PF_NO_INDEX && first==PF_NO_INDEX) {
             size_t end=next_row;
-            if(ws->row_heads){end=row+1u;while(end<height && ws->row_heads[end]==PF_NO_INDEX) ++end;}
-            zero_band(ws,writer,row,end);
+            if(workspace->row_heads){end=row+1u;while(end<height && workspace->row_heads[end]==PF_NO_INDEX) ++end;}
+            zero_band(workspace,writer,row,end);
             row=end-1u;
             continue;
         }
         if (row < cache_end && first == PF_NO_INDEX)
-            replay_row(ws, writer, row, spans, tail);
+            replay_row(workspace, writer, row, spans, tail);
         else
         {
-            const size_t count = collect_events(ws, &head, row, width, height, &cache_end, first, &pending, &next_row);
+            const size_t count = collect_events(workspace, &head, row, width, height, &cache_end, first, &pending, &next_row);
             bool interior=true;
-            for(size_t j=0;j<count;++j)if(event_flags(ws->events[j])!=3u){interior=false;break;}
+            for(size_t j=0;j<count;++j)if(event_flags(workspace->events[j])!=3u){interior=false;break;}
             const bool cache=cache_end>row+1u;
-            if(interior)spans=resolve_interior(polygons,ws,writer,row,count,cache,&tail,uniform);
-            else spans = uniform ? resolve_uniform(ws, writer, row, count, cache, &tail, uniform) :
-                 resolve_row(polygons, ws, writer, row, count, cache, &tail);
+            if(interior)spans=resolve_interior(polygons,workspace,writer,row,count,cache,&tail,uniform);
+            else spans = uniform ? resolve_uniform(workspace, writer, row, count, cache, &tail, uniform) :
+                 resolve_row(polygons, workspace, writer, row, count, cache, &tail);
         }
     }
 }

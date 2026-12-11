@@ -17,7 +17,7 @@ typedef struct dtf_event {
 static inline dtf_event event_make(size_t column,size_t i,unsigned int flags) { return (dtf_event){column,(i<<3)|flags}; }
 static inline size_t event_index(dtf_event e) { return e.encoded>>3; }
 static inline unsigned int event_flags(dtf_event e) { return (unsigned int)(e.encoded&7u); }
-typedef struct dtf_edge_cache { size_t until; uint64_t key; union { struct { int32_t ax, ay, dx, dy; }; double slope; }; } dtf_edge_cache;
+typedef struct dtf_edge_cache { size_t valid_until_row; uint64_t key; union { struct { int32_t start_x2, start_y2, delta_x, delta_y; }; double slope; }; } dtf_edge_cache;
 /* Dense heads only when H <= 2V, otherwise use an edge-linked schedule. */
 static inline bool dtf_dense_schedule(size_t h, size_t v) { return h/2u + h%2u <= v; }
 typedef struct dtf_scan_workspace
