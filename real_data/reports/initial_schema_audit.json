@@ -1,0 +1,383 @@
+{
+  "adapter": "polytopobench",
+  "adapter_version": "0.1.0",
+  "dataset": "PolyTopoBench",
+  "dataset_version": "1.0",
+  "dataset_root": "E:\\dataset\\PolyTopoBench (expected local root)",
+  "tasks": {
+    "inria/building": {
+      "task": "inria/building",
+      "annotation_file": "inria/building/val.json",
+      "annotation_sha256": "1ed4a6d69d87feb86c5b7f1a1b36cee8228318feb33234fa554609ea4ed8440c",
+      "registry_sha256": "1ed4a6d69d87feb86c5b7f1a1b36cee8228318feb33234fa554609ea4ed8440c",
+      "registry_hash_match": true,
+      "image_count": 3500,
+      "annotation_count": 55128,
+      "images_with_annotations": 2988,
+      "empty_image_count": 512,
+      "annotations_per_image_min": 0,
+      "annotations_per_image_max": 129,
+      "dimensions": {
+        "512x512": 3500
+      },
+      "category": [
+        {
+          "id": 100,
+          "name": "building",
+          "supercategory": "building"
+        }
+      ],
+      "annotation_ring_count_distribution": {
+        "1": 53925,
+        "2": 429,
+        "3": 222,
+        "4": 107,
+        "5": 87,
+        "6": 75,
+        "7": 52,
+        "8": 44,
+        "9": 44,
+        "10": 36,
+        "11": 19,
+        "12": 11,
+        "13": 12,
+        "14": 7,
+        "15": 10,
+        "16": 8,
+        "17": 7,
+        "18": 7,
+        "19": 5,
+        "20": 4,
+        "21": 4,
+        "22": 2,
+        "24": 2,
+        "25": 4,
+        "26": 3,
+        "29": 1,
+        "31": 1
+      },
+      "ring_count_total": 59941,
+      "hole_ring_count": 4813,
+      "ring_closure": {
+        "closed": 59941
+      },
+      "coordinate_min": [
+        0.0,
+        0.0
+      ],
+      "coordinate_max": [
+        512.0,
+        512.0
+      ],
+      "nonfinite_or_non_numeric_coordinate_pairs": 0,
+      "odd_or_non_list_rings": 0,
+      "annotations_with_missing_or_empty_segmentation": 0,
+      "duplicate_consecutive_vertex_pairs": 0,
+      "missing_image_ids": [],
+      "image_directory_present": false,
+      "source_registry_invalid_geometries": 0,
+      "categories": [
+        {
+          "id": 100,
+          "name": "building",
+          "supercategory": "building"
+        }
+      ]
+    },
+    "deventer/road": {
+      "task": "deventer/road",
+      "annotation_file": "deventer/road/val.json",
+      "annotation_sha256": "a7da86d59bccb34f4ecdec4860a2bd0d14df0dd3a251f914c0ab48b07b188d64",
+      "registry_sha256": "a7da86d59bccb34f4ecdec4860a2bd0d14df0dd3a251f914c0ab48b07b188d64",
+      "registry_hash_match": true,
+      "image_count": 432,
+      "annotation_count": 918,
+      "images_with_annotations": 367,
+      "empty_image_count": 65,
+      "annotations_per_image_min": 0,
+      "annotations_per_image_max": 9,
+      "dimensions": {
+        "512x512": 432
+      },
+      "category": [
+        {
+          "id": 100,
+          "name": "road",
+          "supercategory": "road",
+          "source_mask_value": 1
+        }
+      ],
+      "annotation_ring_count_distribution": {
+        "1": 717,
+        "2": 38,
+        "3": 24,
+        "4": 8,
+        "5": 11,
+        "6": 9,
+        "7": 13,
+        "8": 8,
+        "9": 5,
+        "10": 8,
+        "11": 3,
+        "12": 7,
+        "13": 6,
+        "14": 3,
+        "15": 6,
+        "16": 7,
+        "17": 6,
+        "18": 2,
+        "19": 4,
+        "20": 1,
+        "21": 7,
+        "22": 2,
+        "23": 2,
+        "24": 3,
+        "25": 2,
+        "26": 4,
+        "27": 2,
+        "28": 2,
+        "30": 1,
+        "32": 2,
+        "33": 1,
+        "35": 2,
+        "36": 1,
+        "37": 1
+      },
+      "ring_count_total": 2802,
+      "hole_ring_count": 1884,
+      "ring_closure": {
+        "closed": 2802
+      },
+      "coordinate_min": [
+        0.0,
+        0.0
+      ],
+      "coordinate_max": [
+        511.0,
+        511.0
+      ],
+      "nonfinite_or_non_numeric_coordinate_pairs": 0,
+      "odd_or_non_list_rings": 0,
+      "annotations_with_missing_or_empty_segmentation": 0,
+      "duplicate_consecutive_vertex_pairs": 0,
+      "missing_image_ids": [],
+      "image_directory_present": false,
+      "source_registry_invalid_geometries": 20,
+      "categories": [
+        {
+          "id": 100,
+          "name": "road",
+          "supercategory": "road",
+          "source_mask_value": 1
+        }
+      ]
+    },
+    "deventer/vegetation": {
+      "task": "deventer/vegetation",
+      "annotation_file": "deventer/vegetation/val.json",
+      "annotation_sha256": "7534f318971453208e1b2551f6a28b7346a8e018ce2edb52b5a827e5cfb78430",
+      "registry_sha256": "7534f318971453208e1b2551f6a28b7346a8e018ce2edb52b5a827e5cfb78430",
+      "registry_hash_match": true,
+      "image_count": 432,
+      "annotation_count": 4906,
+      "images_with_annotations": 432,
+      "empty_image_count": 0,
+      "annotations_per_image_min": 1,
+      "annotations_per_image_max": 55,
+      "dimensions": {
+        "512x512": 432
+      },
+      "category": [
+        {
+          "id": 100,
+          "name": "vegetation",
+          "supercategory": "vegetation",
+          "source_mask_value": 3
+        }
+      ],
+      "annotation_ring_count_distribution": {
+        "1": 4715,
+        "2": 145,
+        "3": 25,
+        "4": 11,
+        "5": 1,
+        "6": 1,
+        "7": 1,
+        "8": 2,
+        "10": 1,
+        "14": 1,
+        "19": 1,
+        "24": 1,
+        "41": 1
+      },
+      "ring_count_total": 5266,
+      "hole_ring_count": 360,
+      "ring_closure": {
+        "closed": 5266
+      },
+      "coordinate_min": [
+        0.0,
+        0.0
+      ],
+      "coordinate_max": [
+        511.0,
+        511.0
+      ],
+      "nonfinite_or_non_numeric_coordinate_pairs": 0,
+      "odd_or_non_list_rings": 0,
+      "annotations_with_missing_or_empty_segmentation": 0,
+      "duplicate_consecutive_vertex_pairs": 0,
+      "missing_image_ids": [],
+      "image_directory_present": false,
+      "source_registry_invalid_geometries": 19,
+      "categories": [
+        {
+          "id": 100,
+          "name": "vegetation",
+          "supercategory": "vegetation",
+          "source_mask_value": 3
+        }
+      ]
+    },
+    "deventer/unvegetated": {
+      "task": "deventer/unvegetated",
+      "annotation_file": "deventer/unvegetated/val.json",
+      "annotation_sha256": "6321677cc57b57bc5477ca4cff45ffc721833fcaa458de87a3c85f6cd5c883d1",
+      "registry_sha256": "6321677cc57b57bc5477ca4cff45ffc721833fcaa458de87a3c85f6cd5c883d1",
+      "registry_hash_match": true,
+      "image_count": 432,
+      "annotation_count": 3300,
+      "images_with_annotations": 352,
+      "empty_image_count": 80,
+      "annotations_per_image_min": 0,
+      "annotations_per_image_max": 86,
+      "dimensions": {
+        "512x512": 432
+      },
+      "category": [
+        {
+          "id": 100,
+          "name": "unvegetated",
+          "supercategory": "unvegetated",
+          "source_mask_value": 2
+        }
+      ],
+      "annotation_ring_count_distribution": {
+        "1": 2708,
+        "2": 232,
+        "3": 102,
+        "4": 75,
+        "5": 49,
+        "6": 27,
+        "7": 19,
+        "8": 21,
+        "9": 15,
+        "10": 10,
+        "11": 6,
+        "12": 8,
+        "13": 6,
+        "14": 3,
+        "15": 5,
+        "16": 2,
+        "17": 2,
+        "19": 1,
+        "20": 1,
+        "21": 2,
+        "22": 2,
+        "23": 1,
+        "26": 1,
+        "27": 1,
+        "29": 1
+      },
+      "ring_count_total": 5374,
+      "hole_ring_count": 2074,
+      "ring_closure": {
+        "closed": 5374
+      },
+      "coordinate_min": [
+        0.0,
+        0.0
+      ],
+      "coordinate_max": [
+        511.0,
+        511.0
+      ],
+      "nonfinite_or_non_numeric_coordinate_pairs": 0,
+      "odd_or_non_list_rings": 0,
+      "annotations_with_missing_or_empty_segmentation": 0,
+      "duplicate_consecutive_vertex_pairs": 0,
+      "missing_image_ids": [],
+      "image_directory_present": false,
+      "source_registry_invalid_geometries": 23,
+      "categories": [
+        {
+          "id": 100,
+          "name": "unvegetated",
+          "supercategory": "unvegetated",
+          "source_mask_value": 2
+        }
+      ]
+    }
+  },
+  "deventer_joint_alignment": {
+    "image_id_counts": {
+      "deventer/road": 432,
+      "deventer/vegetation": 432,
+      "deventer/unvegetated": 432
+    },
+    "common_image_ids": 432,
+    "union_image_ids": 432,
+    "all_image_ids_identical": true,
+    "file_name_and_dimensions_match": true,
+    "mismatched_image_ids": [],
+    "joint_class_mapping_provisional": {
+      "deventer/road": 1,
+      "deventer/vegetation": 2,
+      "deventer/unvegetated": 3
+    },
+    "joint_semantics_frozen": false
+  },
+  "important_notes": [
+    "This audit describes the four downloaded validation annotation JSON files only.",
+    "The source image directories are not required for polygon rasterization because image width/height are embedded in COCO JSON.",
+    "Source image files are not present unless image_directory_present is true.",
+    "This schema audit is not a geometric validity or algorithm correctness result."
+  ],
+  "source_files": {
+    "tasks.json": {
+      "sha256": "a201055b4e22a8e0406bdfc580fbc5210bb30b8d1738dcd4e88319160dd1fc75",
+      "bytes": 5390
+    },
+    "README.md": {
+      "sha256": "ebf57a508a8b952171c12bf10850d8f2c591c3429149450c7c02fe18260a788f",
+      "bytes": 11231
+    },
+    "LICENSE.md": {
+      "sha256": "8c66ed2963a7a5fb026d59026b0bae89fd604401f2069906455a746f29b47880",
+      "bytes": 1358
+    },
+    "inria/building/val.json": {
+      "sha256": "1ed4a6d69d87feb86c5b7f1a1b36cee8228318feb33234fa554609ea4ed8440c",
+      "bytes": 45608438
+    },
+    "deventer/road/val.json": {
+      "sha256": "a7da86d59bccb34f4ecdec4860a2bd0d14df0dd3a251f914c0ab48b07b188d64",
+      "bytes": 1052391
+    },
+    "deventer/vegetation/val.json": {
+      "sha256": "7534f318971453208e1b2551f6a28b7346a8e018ce2edb52b5a827e5cfb78430",
+      "bytes": 1925775
+    },
+    "deventer/unvegetated/val.json": {
+      "sha256": "6321677cc57b57bc5477ca4cff45ffc721833fcaa458de87a3c85f6cd5c883d1",
+      "bytes": 1753023
+    }
+  },
+  "report_scope": "Read-only audit of the four downloaded validation COCO JSON files",
+  "license_summary": {
+    "inria_building_annotations": "ODbL 1.0; derived from OpenStreetMap",
+    "deventer_annotations_and_imagery": "CC BY 4.0",
+    "dataset_metadata": "CC BY 4.0",
+    "note": "Follow the supplied PolyTopoBench LICENSE.md when redistributing derived data."
+  }
+}

@@ -1,0 +1,26 @@
+# Local build and experiment outputs
+/build/
+/results/
+/evidence/
+
+# Local synthetic benchmark and archived checksum manifest
+/benchmark_data/
+/compare/reference_all_expected.csv.gz
+/SHA256SUMS
+
+# Local-only research material: manuscripts, internal docs, scratch work
+/paper/
+/doc/
+/standards/
+/temp/
+/AGENTS.md
+
+# Local environment and editor files
+/.venv/
+__pycache__/
+*.pyc
+/.vs/
+/CMakeUserPresets.json
+
+# Machine-local evaluation configuration
+/config/benchmark.local.toml

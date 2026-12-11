@@ -1,0 +1,69 @@
+# Unified evaluation. Python 3.11+ (tomllib).
+# Relative paths resolve from the repository root, NOT the current directory.
+schema_version = 2
+
+[paths]
+build = "build"
+results = "results"
+
+[build]
+configuration = "Release"
+generator = "Ninja"
+# Compiler profiles for the selected mode. Enabled profiles can be selected via --compiler.
+performance_profiles = ["msvc"]
+# Optional search hints, not mandatory paths. Empty uses vswhere/PATH.
+vs_roots = []
+
+[toolchains.msvc]
+enabled = true
+path = ""
+search_dirs = []
+[toolchains.clang_cl]
+enabled = true
+path = ""
+search_dirs = []
+[toolchains.clang]
+enabled = true
+path = ""
+search_dirs = []
+[toolchains.gcc]
+enabled = true
+path = ""
+search_dirs = []
+
+[benchmark]
+mode = "performance"
+repeats = 30
+warmup = 2 # PolyTopoBench and TIGER
+synthetic_warmup = 3
+workers = 1
+order_seed = 20261128
+reference_samples = 5
+# A conservative upper bound on independent reference work (N * V).
+reference_work_limit = 20000000
+
+[application]
+repeats = 1 # Task or county/resolution trials, independent of benchmark.repeats.
+
+[datasets.synthetic]
+enabled = true
+root = "datasets/synthetic"
+
+[datasets.polytopobench]
+enabled = true
+root = "E:/dataset/PolyTopoBench"
+tasks = ["inria/building", "deventer/road", "deventer/vegetation", "deventer/unvegetated"]
+
+[datasets.tiger]
+enabled = false  # Enable after filling an explicit completed TIGER prepared directory.
+root = "E:/dataset"
+prepared_dir = "" # E:/dataset/TIGER_prepared/run_YYYYMMDD_HHMMSS
+files = ["tl_2026_us_county.zip", "tl_2026_06_tract.zip", "tl_2026_06_bg.zip", "tl_2026_06_tabblock20.zip"]
+# Preserve source geometry in NAD83 by default; affine mapping only, not equal-area.
+# This evaluation uses the prepared source CRS.
+target_crs = "EPSG:4269"
+resolutions = [512, 1024, 2048, 4096] # requested canvas longest side; exact dyadic geometry scale may occupy less
+padding = 1
+# One county is a map; all eligible features are retained, no sampling.
+independent = true
+composite = true

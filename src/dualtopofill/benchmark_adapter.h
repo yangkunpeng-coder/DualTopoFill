@@ -1,0 +1,15 @@
+#ifndef DTF_BENCHMARK_ADAPTER_H
+#define DTF_BENCHMARK_ADAPTER_H
+#include "workspace_internal.h"
+typedef dtf_workspace_layout benchmark_workspace_layout;
+#define benchmark_workspace_size dtf_workspace_size
+#define benchmark_workspace_layout_init dtf_workspace_layout_init
+#define benchmark_validate_internal pf_validate_geometry_layout
+#define benchmark_scan_execute dtf_scan_execute
+#define benchmark_scan_workspace_size dtf_scan_workspace_size
+#define benchmark_scan_layout_init dtf_scan_layout_init
+#define benchmark_rasterize_validated dtf_rasterize_validated
+#define benchmark_public_workspace_size dtf_workspace_size
+#define benchmark_public_validate dtf_validate
+#define benchmark_public_rasterize dtf_rasterize
+#endif
