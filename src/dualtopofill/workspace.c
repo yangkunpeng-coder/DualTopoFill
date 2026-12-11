@@ -1,3 +1,16 @@
+/*
+ * workspace.c — DualTopoFill 工作区布局
+ *
+ * 工作区是一个顺序分配器：调用者给一块连续内存，这里按固定顺序切出
+ * 父索引、边、边缓存、事件、基数排序缓冲和深度状态数组，只返回总字节数
+ * 与起始对齐值。查询容量时传入 NULL 内存，走的是同一套布局逻辑，
+ * 因此"查询值"与"实际切分"不会出现两套不一致的算法。
+ *
+ * 对齐：两个 union 把所有会放进工作区的类型列在一起，用它们求最大对齐；
+ * 因此工作区必须是"无声明类型"的存储（如 malloc 返回值），
+ * 给 unsigned char 数组加 alignas 不满足 ISO C17 有效类型规则。
+ */
+
 #include "workspace_internal.h"
 
 typedef union dtf_scan_alignment_types
@@ -15,6 +28,16 @@ typedef union dtf_workspace_alignment_types
     dtf_scan_alignment_types scan;
 } dtf_workspace_alignment_types;
 
+/*
+ * 按 P/E/H 切分扫描区，从 offset_bytes 处开始。
+ *
+ * 数组顺序：row_heads(H 或 0) -> edges(E) -> edge_cache(E) -> events(2E)
+ * -> radix_events(2E) -> radix_counts(2E) -> states(P)。
+ * H <= 2E 时才分配稠密行头，否则扫描改用边链表调度，row_count 取 0。
+ *
+ * @param end 输出本次切分结束处的偏移，供上层计算总需求。
+ * @return 内存不足、尺寸溢出或起始地址未对齐时返回对应状态。
+ */
 pf_status dtf_scan_layout_init(
     dtf_scan_workspace *scan, void *workspace_memory, size_t capacity_bytes, size_t offset_bytes,
     size_t polygon_count, size_t total_vertex_count, size_t image_height, size_t *end)
@@ -97,6 +120,13 @@ pf_status dtf_scan_layout_init(
     return PF_STATUS_OK;
 }
 
+/*
+ * 切分"验证 + 扫描"共用的一块工作区。
+ *
+ * 验证区先放父索引，扫描区紧随其后，并直接复用验证阶段写好的 parents，
+ * 因此验证通过后无需再复制父索引即可进入扫描。
+ * required_bytes 取两段末端的较大值。
+ */
 pf_status dtf_workspace_layout_init(
     dtf_workspace_layout *layout, void *memory, size_t capacity, size_t polygon_count,
     size_t total_vertex_count, size_t image_height)
@@ -123,6 +153,10 @@ pf_status dtf_workspace_layout_init(
     return PF_STATUS_OK;
 }
 
+/*
+ * 查询完整流程所需工作区。只读取 P/E/H，不碰顶点数据，也不分配内存；
+ * 两个输出参数不得重叠。
+ */
 dtf_status dtf_workspace_size(
     size_t polygon_count, size_t total_vertex_count, size_t image_height,
     size_t *size_bytes, size_t *alignment)
@@ -142,6 +176,10 @@ dtf_status dtf_workspace_size(
     return status;
 }
 
+/*
+ * 查询已验证上下文的独立扫描区容量。
+ * 只依赖上下文里的 P/E/H，不需要顶点数据；所需容量为 0 时允许空工作区。
+ */
 dtf_status dtf_scan_workspace_size(
     const pf_validated_geometry *validated, size_t *size_bytes, size_t *alignment)
 {

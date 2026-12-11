@@ -1,5 +1,18 @@
+/*
+ * validation.c — DualTopoFill 独立验证入口
+ *
+ * 只做几何验证，不写栅格。工作区布局与 dtf_rasterize 共用同一套切分逻辑，
+ * 因此验证通过后，调用者可以用同一块内存继续走 dtf_rasterize_validated。
+ */
+
 #include "workspace_internal.h"
 
+/*
+ * 验证完整多边形集合。
+ *
+ * 前置：memory 容量不小于 dtf_workspace_size 的返回值。
+ * 后置：不分配内存、不修改输入；失败时 error 描述首个检测到的违规几何关系。
+ */
 pf_status dtf_validate(
     const pf_polygon *polygons, size_t polygon_count, size_t width, size_t height,
     void *memory, size_t capacity, pf_error *error)
