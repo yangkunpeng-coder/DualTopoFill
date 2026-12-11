@@ -17,12 +17,12 @@ int pf_orientation_counted(pf_point start_point, pf_point end_point, pf_point sa
 #endif
 
 /* 精确比较或定位双端点的数学中点；不先舍入中点坐标。 */
-int pf_compare_midpoint(double first, double second, double coordinate);
+/* 精确比较两点中点与坐标的大小，不先把中点舍入。 */int pf_compare_midpoint(double first, double second, double coordinate);
 bool pf_exact_midpoint(double first, double second, double *midpoint);
 int pf_orientation_midpoint(pf_point start_point, pf_point end_point,
                                 pf_point first_sample, pf_point second_sample, pf_cost_stats *stats);
 
-static inline int pf_compare_double(double left, double right)
+static inline /* 按 binary64 全序比较，-0 与 +0 视为相等。 */int pf_compare_double(double left, double right)
 {
     return (left > right) - (left < right);
 }

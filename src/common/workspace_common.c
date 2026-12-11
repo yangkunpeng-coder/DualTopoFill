@@ -9,6 +9,10 @@
 
 #include "workspace_common.h"
 
+/*
+ * 判定两个内存区间是否重叠。先比较起始地址再看跨度，
+ * 这样即使地址回绕也不会误判；空区间一律视为不重叠。
+ */
 bool pf_ranges_overlap(pf_memory_range first, pf_memory_range second)
 {
     if (first.base == NULL || second.base == NULL || first.bytes == 0 || second.bytes == 0)
@@ -21,6 +25,10 @@ bool pf_ranges_overlap(pf_memory_range first, pf_memory_range second)
                                            : first_address - second_address < second.bytes;
 }
 
+/*
+ * 判定所有多边形的顶点数组是否与给定区间集合重叠。
+ * 用于在写入前拒绝"输入与输出/工作区别名"的调用。
+ */
 bool pf_input_overlaps(const pf_polygon *polygons, size_t polygon_count,
                        const pf_memory_range *ranges, size_t range_count)
 {

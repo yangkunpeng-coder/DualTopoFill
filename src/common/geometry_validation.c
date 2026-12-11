@@ -33,16 +33,19 @@ typedef enum polygon_relation_kind
 } polygon_relation_kind;
 
 
+/* 坐标逐位相等；用于检测重复的连续顶点。 */
 static bool points_equal(pf_point first, pf_point second)
 {
     return first.x == second.x && first.y == second.y;
 }
 
+/* 包围盒用的最小值；不处理 NaN，坐标有限性已由前置检查保证。 */
 static double min_coord(double first, double second)
 {
     return first < second ? first : second;
 }
 
+/* 包围盒用的最大值；不处理 NaN，坐标有限性已由前置检查保证。 */
 static double max_coord(double first, double second)
 {
     return first > second ? first : second;
@@ -59,6 +62,7 @@ static bool point_on_segment(pf_point start_point, pf_point end_point, pf_point 
            pf_orientation_midpoint(start_point, end_point, sample, sample, stats) == 0;
 }
 
+/* 由一对点构造轴对齐包围盒，item_index 记住它属于哪个对象。 */
 static pf_bounding_box make_box(pf_point first, pf_point second, size_t item_index)
 {
     const pf_bounding_box box = {min_coord(first.x, second.x), max_coord(first.x, second.x),
@@ -73,6 +77,7 @@ static bool pf_boxes_intersect(pf_bounding_box first, pf_bounding_box second)
            first.min_y <= second.max_y && second.min_y <= first.max_y;
 }
 
+/* 按包围盒 min_x 升序排序，供扫描线式配对筛选。 */
 static int compare_box_x(const void *left, const void *right)
 {
     const pf_bounding_box *left_box = left;
@@ -80,6 +85,7 @@ static int compare_box_x(const void *left, const void *right)
     return pf_compare_double(left_box->min_x, right_box->min_x);
 }
 
+/* 先按 x 再按 y 升序，用于射线穿越与重复点检测。 */
 static int compare_points(const void *left, const void *right)
 {
     const pf_point *left_point = left;
@@ -99,6 +105,7 @@ static void swap_items(unsigned char *left, unsigned char *right, size_t item_si
     }
 }
 
+/* 通用堆下沉，元素按字节交换以保持有效类型。 */
 static void sift_down(unsigned char *base, size_t root, size_t count, size_t item_size,
                       int (*compare)(const void *, const void *))
 {
@@ -121,6 +128,7 @@ static void sift_down(unsigned char *base, size_t root, size_t count, size_t ite
     }
 }
 
+/* 原地堆排序：不申请内存，元素大小与比较器由调用者给出。 */
 static void heap_sort(void *items, size_t count, size_t item_size, int (*compare)(const void *, const void *))
 {
     unsigned char *base = items;
@@ -135,6 +143,7 @@ static void heap_sort(void *items, size_t count, size_t item_size, int (*compare
     }
 }
 
+/* 返回环上第 edge_index 条边的终点（闭合环，末边回到首点）。 */
 static pf_point edge_end(const pf_polygon *polygon, size_t edge_index)
 {
     return polygon->points[(edge_index + 1u) % polygon->point_count];
@@ -315,6 +324,7 @@ pf_status pf_set_error(pf_error *error, pf_error_code code, uint32_t polygon_id,
 }
 
 
+/* qsort 比较器：按多边形 ID 升序。 */
 static int compare_ids(const void *left, const void *right)
 {
     const pf_polygon_index *left_id = left;
@@ -322,6 +332,7 @@ static int compare_ids(const void *left, const void *right)
     return (left_id->id > right_id->id) - (left_id->id < right_id->id);
 }
 
+/* 在已排序的 ID 表里二分查找，返回数组下标；找不到返回哨兵值。 */
 static size_t find_polygon_index(const pf_polygon_index *polygon_ids, size_t count, uint32_t id)
 {
     size_t lower = 0;

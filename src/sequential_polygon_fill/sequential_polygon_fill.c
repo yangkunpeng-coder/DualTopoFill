@@ -11,6 +11,7 @@
 
 #include <math.h>
 
+/* 事件按列比较，相等时保持插入顺序，保证同一行内顺序稳定。 */
 static bool event_less(pf_scan_event left_event, pf_scan_event right_event, spf_scan_workspace *workspace)
 {
     PF_COST_ADD(workspace, sort_comparisons, 1);
@@ -137,6 +138,7 @@ static bool priority_less(const pf_polygon *polygons, spf_scan_workspace *worksp
     return pf_choose_winner(polygons, workspace->states, first_index, second_index) == second_index;
 }
 
+/* 优先级堆下沉：比较键为覆盖优先级，堆顶是最先写入的环。 */
 static void sift_priority(const pf_polygon *polygons, spf_scan_workspace *workspace,
                           size_t root_index, size_t count)
 {

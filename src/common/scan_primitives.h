@@ -45,6 +45,7 @@ static inline size_t pf_prepare_polygon_edges(const pf_polygon *polygon, size_t 
     return edge_count;
 }
 
+/* 判断采样中心位于边的左侧还是右侧，返回值即方向判定的符号。 */
 static inline int pf_compare_center(const pf_scan_edge *edge, size_t column, double sample_y, pf_cost_stats *stats)
 {
     const pf_point sample = {(double)column + 0.5, sample_y};
@@ -57,6 +58,10 @@ static inline int pf_compare_center(const pf_scan_edge *edge, size_t column, dou
 #endif
 }
 
+/*
+ * 计算交点所在列，并在 *on_center 标记采样点是否精确落在整数中心上。
+ * 垂直边走捷径，其余用精确谓词求交点列。
+ */
 static inline size_t pf_crossing_key(const pf_scan_edge *edge, size_t width, double sample_y, bool *on_center, pf_cost_stats *stats)
 {
     // 垂直边交点恒为端点 X；两个精确中心界相差 1 当且仅当中心命中。

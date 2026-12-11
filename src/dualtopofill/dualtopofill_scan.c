@@ -241,6 +241,10 @@ static size_t append_events(const pf_scan_edge *edge, double sample_y, size_t wi
     return count;
 }
 
+/*
+ * 由 plus/minus/point 三个候选解码出最终标签。
+ * 零编码按无符号减法解出 SIZE_MAX，因此只能在完整事件组上解码。
+ */
 static uint32_t winner_label(const pf_polygon *polygons, dtf_scan_workspace *workspace,
                              size_t plus, size_t minus, size_t point)
 {
@@ -414,6 +418,10 @@ static void replay_row(dtf_scan_workspace *workspace, pf_span_writer *writer, si
 
 }
 
+/*
+ * 取一行的活动边并生成事件，同时把可复用的边快路径有效期向后推进。
+ * 返回本行事件数；cache_end 输出缓存最早失效的行。
+ */
 static size_t collect_events(dtf_scan_workspace *workspace, size_t *head, size_t row, size_t width, size_t height, size_t *cache_end, size_t first, size_t *pending, size_t *next_row)
 {
     size_t edge_index = first;
