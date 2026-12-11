@@ -21,6 +21,12 @@ typedef union spf_workspace_alignment_types
     spf_scan_alignment_types scan;
 } spf_workspace_alignment_types;
 
+/*
+ * 按 P/E/H 切分扫描区，从 prefix 偏移处开始。
+ *
+ * 数组顺序与 DualTopoFill 对称：行头 -> 边 -> 事件 -> 排序缓冲 -> 优先级树
+ * -> 状态数组。H <= 2E 才分配稠密行头。
+ */
 pf_status spf_scan_layout_init(
     spf_scan_workspace *scan, void *workspace_memory, size_t capacity_bytes, size_t offset_bytes,
     size_t polygon_count, size_t total_vertex_count, size_t image_height, size_t *end)
@@ -90,6 +96,9 @@ pf_status spf_scan_layout_init(
     return PF_STATUS_OK;
 }
 
+/*
+ * 切分"验证 + 扫描"共用的一块工作区；扫描区直接复用验证阶段的父索引。
+ */
 pf_status spf_workspace_layout_init(
     spf_workspace_layout *layout, void *memory, size_t capacity, size_t polygon_count,
     size_t total_vertex_count, size_t image_height)
@@ -116,6 +125,7 @@ pf_status spf_workspace_layout_init(
     return PF_STATUS_OK;
 }
 
+/* 查询完整流程所需工作区，只依赖 P/E/H，不分配内存。 */
 pf_status spf_workspace_size(
     size_t polygon_count, size_t total_vertex_count, size_t image_height,
     size_t *size_bytes, size_t *alignment)
@@ -135,6 +145,7 @@ pf_status spf_workspace_size(
     return status;
 }
 
+/* 查询已验证上下文的独立扫描区容量。 */
 pf_status spf_scan_workspace_size(
     const pf_validated_geometry *validated, size_t *size_bytes, size_t *alignment)
 {

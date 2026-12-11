@@ -106,6 +106,7 @@ static inline size_t pf_crossing_key(const pf_scan_edge *edge, size_t width, dou
     return event_x;
 }
 
+/* 追加一个"闭边界"事件对：begin_x 进入、end_x 退出，返回新的事件数。 */
 static inline size_t pf_append_boundary(pf_scan_event *events, size_t event_count, size_t polygon_index, size_t begin_x, size_t end_x)
 {
     if (begin_x < end_x)
@@ -117,6 +118,12 @@ static inline size_t pf_append_boundary(pf_scan_event *events, size_t event_coun
     return event_count;
 }
 
+/*
+ * 由一条边生成本行的扫描事件。
+ *
+ * 水平边只产生两个端点事件；非水平边先判断采样点是否为精确中心命中，
+ * 再按上下端点决定翻转标志。整数快路径不可用时回退到公共精确谓词。
+ */
 static inline size_t pf_append_edge_events(const pf_scan_edge *edge, double sample_y, size_t width,
                                  pf_scan_event *events, size_t event_count, pf_cost_stats *stats)
 {
@@ -143,6 +150,10 @@ static inline size_t pf_append_edge_events(const pf_scan_edge *edge, double samp
     return event_count;
 }
 
+/*
+ * 覆盖优先级比较：层更深者优先；同深度 HOLE 优先；再按环 ID 较小者。
+ * 只返回候选者的索引，标签由调用者按 PAINT/HOLE 取 class_id 或 0。
+ */
 static inline size_t pf_choose_winner(const pf_polygon *polygons, const pf_scan_state *states, size_t first_index, size_t second_index)
 {
     if (first_index == PF_NO_INDEX)
@@ -166,6 +177,10 @@ static inline size_t pf_choose_winner(const pf_polygon *polygons, const pf_scan_
 
 /* 每个未定深度的节点至多沿父链访问两次：先找已知祖先，再逆着深度值回填。
  * 父索引已通过验证且无环，SIZE_MAX 为根的父索引及未定深度标记。 */
+/*
+ * 预先计算父链深度与父索引，供扫描阶段做 O(1) 的优先级比较。
+ * 根的多边形深度为 0，父索引为 PF_NO_INDEX。
+ */
 static inline void pf_prepare_depths(size_t polygon_count, const size_t *parent_indices,
                                       pf_scan_state *states, pf_cost_stats *stats)
 {
