@@ -10,8 +10,11 @@
 #define POLYGON_FILL_ENABLE_COST_STATS 0
 #endif
 
+/* 计数器按阶段分组：验证阶段的包围盒/边测试、扫描阶段的边与事件、
+ * 写入阶段的跨度与像素计数。评测报告按这些名字取原始计数。 */
 typedef struct pf_cost_stats
 {
+    /* 验证阶段 */
     uint64_t ring_x_pairs;
     uint64_t polygon_x_pairs;
     uint64_t polygon_box_pairs;
@@ -20,6 +23,7 @@ typedef struct pf_cost_stats
     uint64_t exact_fallbacks;
     uint64_t parent_steps;
     uint64_t id_comparisons;
+    /* 扫描阶段 */
     uint64_t edges_built;
     uint64_t scan_rows;
     uint64_t active_edges;
@@ -31,6 +35,7 @@ typedef struct pf_cost_stats
     uint64_t events;
     uint64_t sort_comparisons;
     uint64_t event_groups;
+    /* 写入阶段 */
     uint64_t candidate_updates;
     uint64_t tree_comparisons;
     uint64_t spans;
