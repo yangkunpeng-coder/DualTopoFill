@@ -4,8 +4,6 @@
 
 **Dual-Perturbation XOR Scanline Rasterization for Hierarchical Polygon Labeling**
 
-面向层级多边形标签栅格化的 ISO C17 算法研究项目
-
 [项目简介](#project-overview) · [核心算法](#core-algorithm) · [层级语义](#hierarchical-topology-and-label-semantics) · [构建测试](#build-and-test) · [评测基准](#benchmark)
 
 </div>
