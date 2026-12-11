@@ -39,3 +39,4 @@ __pycache__/
 
 # Machine-local evaluation configuration
 /config/benchmark.local.toml
+/real_data/adapters/registry.py
