@@ -15,6 +15,15 @@
 /temp/
 /AGENTS.md
 
+# Local release automation and historical evidence snapshots
+/tools/pack_hardware.cs
+/tools/pack_project.bat
+/tools/pack_project.ps1
+/tools/pack_research.ps1
+/tools/run_git_workflow.bat
+/tools/run_git_workflow.ps1
+/real_data/reports/
+
 # Local environment and editor files
 /.venv/
 __pycache__/
